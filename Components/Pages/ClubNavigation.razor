@@ -1,22 +1,52 @@
 ﻿@using Clubies.Models
 @using Clubies.Services.Interfaces
 @using MongoDB.Bson
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Components.Authorization
+
 @inject IClubAuthorityService ClubAuthority
 @inject NavigationManager Navigation
+@inject AuthenticationStateProvider AuthenticationStateProvider
 
 <button @onclick="ViewClub">View Club</button>
 
 @code {
-    [Parameter]
+    [Parameter, EditorRequired]
     public Club Club { get; set; } = null;
 
-    [Parameter]
-    public ObjectId UserId { get; set; }
-
-    private void ViewClub()
+    private async Task ViewClub()
     {
-        string destination = ClubAuthority.GetUserClubPage(Club, UserId);
+        if(Club == null)
+        {
+            return;
+        }
+
+        // getting currents users authentication state
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+
+        var user = authState.User;
+
+        // Check if there signed in
+        if(user.Identity?.IsAuthenticated != true)
+        {
+            Navigation.NavigateTo("/login");
+            return;
+        }
+
+        // retrieve the mongodb user id from the cookies claims
+        string? userIdClaim = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        // Convert the claimn into mongodb objectid
+        if (!ObjectId.TryParse(userIdClaim, out ObjectId userId))
+        {
+            Navigation.NavigateTo("/login");
+            return;
+        }
+
+        // check permissions and find corrent club page view
+        string destination = ClubAuthority.GetUserClubPage(Club, userId);
 
         Navigation.NavigateTo(destination);
+
     }
 }

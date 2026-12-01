@@ -1,5 +1,124 @@
-﻿<h3>Calendar</h3>
+﻿@page "/calendar";
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Components.Authorization
+
+
+<h3 class="text-center">@monthAbr - @year</h3>
+
+
+<div class="d-flex">
+    <h3 class="sunday">Sunday</h3>
+    <h3 class="week-headers">Monday</h3> 
+    <h3 class="week-headers">Tuesday</h3>
+    <h3 class="week-headers">Wednesday</h3>
+    <h3 class="week-headers">Thursday</h3>
+    <h3 class="week-headers">Friday</h3>
+    <h3 class="week-headers">Saturday</h3>
+    
+</div>
+
+<div class="calendar">
+
+    
+
+    @for(int i=0; i < 42; i++)
+    {
+
+        
+        <div class="border p-3 day">
+           
+
+            @if(i >= firstMonthDay && i < daysInMonth+firstMonthDay)
+            {
+                @(i-firstMonthDay + 1)
+                
+            }
+        </div>
+    }
+    
+    
+    
+
+
+
+</div>
+
+<button class="mt-1 btn-primary btn-nav" @onclick="PrevMonth">Prev</button>
+<button class="mt-1 btn-primary" @onclick="NextMonth">Next</button>
+
+
 
 @code {
+    private int year;
+    private int month;
+    private DateTime renderedDate;
+    private int firstMonthDay;
+    private int daysInMonth;
+    private int currentMonthNum;
+    private string monthAbr;
 
+    User currUser = new User();
+    string? username;
+
+    private void NextMonth()
+    {
+        month++;
+        if (month == 13)
+        {
+            month = 1;
+            year++;
+        }
+        UpdateRenderedDate();
+    }
+
+    private void PrevMonth()
+    {
+        month--;
+        if (month == 0)
+        {
+            year--;
+            month = 12;
+        }
+        UpdateRenderedDate();
+    }
+
+    private void UpdateRenderedDate()
+    {
+        renderedDate = new DateTime(year, month, 1);
+        // Grabs the first day of the month as a number 1 = Sunday
+        firstMonthDay = (int)renderedDate.DayOfWeek;
+        daysInMonth = DateTime.DaysInMonth(year, month);
+        monthAbr = renderedDate.ToString("MMM");
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        username = user.Identity?.Name;
+
+        // Redirected user to login page is not logged in.
+        if (username == null) Navigation.NavigateTo("/login");
+
+        month = DateTime.Now.Month;
+        year = DateTime.Now.Year;
+
+        UpdateRenderedDate();
+    }
 }
+
+
+
+@*
+        -- IDEAS --
+    TODO:
+
+    - If current day == eventTime display it.
+
+    - Color coded events
+
+    - If more than two events use a gray ...
+*@

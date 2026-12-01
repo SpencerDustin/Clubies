@@ -7,7 +7,7 @@ namespace Clubies.Services.Interfaces
     public interface IClubService
     {
         // CREATE
-        public Task CreateClubService(Club club);
+        public Task CreateClub(Club club);
 
         // READ ALL
         public Task<List<Club>> GetAllUsers();

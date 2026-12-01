@@ -1,9 +1,11 @@
 ﻿@page "/settings"
 @rendermode InteractiveServer
+@inject AuthenticationStateProvider AuthenticationStateProvider
 @inject NavigationManager Navigation
 @inject IUserService UserService
 @using Clubies.Models
 @using Clubies.Services.Interfaces
+@using Microsoft.AspNetCore.Components.Authorization
 
 <h3>Settings</h3>
 
@@ -16,7 +18,16 @@
 </div>
 
 @code {
-	User tempCurrentUser = new User() { Username = "PepMaster007", Password = "8744AE43E5DAE0ACD05CA1F2C309852D49DEF638036F86D092CA431FA52B9BCA" };
+	User currUser = new User();
+	string? username;
+
+	protected override async Task OnInitializedAsync()
+	{
+		var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+		var user = authState.User;
+
+		username = user.Identity?.Name;
+	}
 
 	public async Task ChangeUsername()
 	{
@@ -40,7 +51,6 @@
 
 	public async Task DeleteAccount()
 	{
-		User currUser = await UserService.GetByUsername(tempCurrentUser.Username);
 		await UserService.DeleteUser(currUser);
 		Navigation.NavigateTo("/login");
 	}

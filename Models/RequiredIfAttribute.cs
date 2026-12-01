@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace VideoGameLibrary.Components.Models
+namespace Clubies.Models
 {
     public class RequiredIfAttribute : ValidationAttribute
     {

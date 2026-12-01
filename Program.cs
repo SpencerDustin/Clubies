@@ -9,6 +9,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Clubies.Models;
+using MongoDB.Bson;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -47,6 +48,7 @@ builder.Services.AddScoped<IMessageService, MessageService>();
 builder.Services.AddScoped<IClubService, ClubService>();
 builder.Services.AddScoped<IClubEventService, ClubEventService>();
 builder.Services.AddScoped<IChannelService, ChannelService>();
+builder.Services.AddScoped<IClubAuthorityService, ClubAuthorityService>();
 
 builder.Services.AddDbContextFactory<MongoDbContext>(options =>
 {
@@ -81,7 +83,8 @@ app.MapPost("/login", async ([FromForm] String username, [FromForm] String passw
 
     var claims = new List<Claim>
     {
-        new Claim(ClaimTypes.Name, user.Username)
+        new Claim(ClaimTypes.Name, user.Username),
+        new Claim(ClaimTypes.NameIdentifier, user.Id.ToString())
     };
 
     // Authenticated identity

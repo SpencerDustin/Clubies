@@ -1,9 +1,7 @@
-
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using VideoGameLibrary.Components.Models;
 
 namespace Clubies.Models
 {
@@ -23,5 +21,6 @@ namespace Clubies.Models
         public string Email { get; set; } = "";
         public string? ProfilePicture { get; set; } = "";
         public string? PhoneNumber { get; set; } = "";
+        public List<ObjectId> Clubs { get; set; } = [];
     }
 }

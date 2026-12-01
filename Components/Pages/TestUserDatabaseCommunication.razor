@@ -1,14 +1,25 @@
 ﻿@using MongoDB.Bson
 @inject IUserService UserService
-@page "/testuser"
+@inject IClubService ClubService
+@inject IClubEventService ClubEventService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager Navigation
+@page "/test/user"
 @rendermode InteractiveServer
+@using Microsoft.AspNetCore.Components.Authorization
 
 <h3>TestUserDatabaseCommunication</h3>
 
 <button @onclick="AddUser">Add Test User</button>
+<button @onclick="AddClubEvent">Add Test ClubEvent (Press me before AddClub)</button>
+<button @onclick="AddClub">Add Club</button>
+<button @onclick="UpdateUser">Add clubId to user. (CLICK LAST)</button>
 
 @code {
-    public async void AddUser()
+    ObjectId clubEventId;
+    ObjectId clubId;
+
+    public async Task AddUser()
     {
         User user = new User
         {
@@ -23,5 +34,61 @@
         };
 
         await UserService.CreateUser(user);
+    }
+
+    public async Task UpdateUser()
+    {
+        User? user = await UserService.GetByUsername(username);
+
+        user.Clubs.Add(clubId);
+
+        await UserService.UpdateUser(user);
+    }
+
+
+    public async Task AddClubEvent()
+    {
+        User? user = await UserService.GetByUsername(username);
+        clubEventId = ObjectId.GenerateNewId();
+
+        ClubEvent clubEvent = new ClubEvent
+        {
+            Id = clubEventId,
+            PostedBy = user.Id,
+            TimeOfPost = DateTime.Now
+        };
+
+        await ClubEventService.CreateClubEvent(clubEvent);
+    }
+
+
+
+    public async Task AddClub()
+    {
+        User? user = await UserService.GetByUsername(username);
+        ObjectId clubId = ObjectId.GenerateNewId();
+
+        Club club = new Club
+        {
+            Id = clubId,
+            Name = "Piglets But Better",
+            Owner = user.Id,
+            ClubEvents = [clubEventId],
+        };
+
+        await ClubService.CreateClub(club);
+    }
+
+    User currUser = new User();
+    string? username;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        username = user.Identity?.Name;
+
+        if (username == null) Navigation.NavigateTo("/login");
     }
 }

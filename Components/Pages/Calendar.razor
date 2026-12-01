@@ -1,8 +1,13 @@
 ﻿@page "/calendar";
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject NavigationManager Navigation
+@inject IUserService UserService
+@inject IClubService ClubService
+@inject IClubEventService ClubEventService
 @rendermode InteractiveServer
+@using System.Security.Claims
 @using Microsoft.AspNetCore.Components.Authorization
+@using MongoDB.Bson
 
 
 <h3 class="text-center">@monthAbr - @year</h3>
@@ -33,7 +38,20 @@
             @if(i >= firstMonthDay && i < daysInMonth+firstMonthDay)
             {
                 @(i-firstMonthDay + 1)
+
                 
+                @* @if (await IsSameDay(i - firstMonthDay + 1))
+                {
+                    @club.Name
+                    @(club = null)
+                } *@
+
+                
+                
+                @if (club != null)
+                {
+                    
+                }
             }
         </div>
     }
@@ -51,6 +69,7 @@
 
 
 @code {
+    private string? userId;
     private int year;
     private int month;
     private DateTime renderedDate;
@@ -58,6 +77,7 @@
     private int daysInMonth;
     private int currentMonthNum;
     private string monthAbr;
+    private Club? club;
 
     User currUser = new User();
     string? username;
@@ -93,6 +113,35 @@
         monthAbr = renderedDate.ToString("MMM");
     }
 
+    // private async Task<bool> IsSameDay(int curDay)
+    // {
+    //     User? user = await UserService.GetByUsername(username);
+
+    //     foreach(ObjectId clubId in user.Clubs)
+    //     {
+    //         Club? tempClub = await ClubService.GetByClubId(clubId);
+
+    //         if (tempClub == null) break;
+
+    //         foreach(ObjectId clubEventId in tempClub.ClubEvents)
+    //         {
+    //             ClubEvent? tempClubEvent = await ClubEventService.GetByClubEventId(clubEventId);
+
+    //             int eventYear = tempClubEvent.TimeOfPost.Year;
+    //             int eventMonth = tempClubEvent.TimeOfPost.Month;
+    //             int eventDay = tempClubEvent.TimeOfPost.Day;
+    //             DateTime eventDate = new DateTime(eventYear, eventMonth, eventDay);
+    //             DateTime actualDate = new DateTime(year, month, curDay);
+    //             if (eventDate == actualDate)
+    //             {
+    //                 club = tempClub;
+    //                 return true;
+    //             }
+    //         }
+    //     }
+    //     return false;
+    // }
+
     protected override async Task OnInitializedAsync()
     {
         var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
@@ -103,10 +152,18 @@
         // Redirected user to login page is not logged in.
         if (username == null) Navigation.NavigateTo("/login");
 
+        if (user.Identity != null && user.Identity.IsAuthenticated)
+            userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        Console.WriteLine(userId);
+
         month = DateTime.Now.Month;
         year = DateTime.Now.Year;
 
         UpdateRenderedDate();
+
+
+
     }
 }
 

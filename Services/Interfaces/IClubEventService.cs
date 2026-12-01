@@ -10,7 +10,7 @@ namespace Clubies.Services.Interfaces
         public Task CreateClubEvent(ClubEvent clubEvent);
 
         // READ BY ID
-        public Task<ClubEvent?> GetByUserId(ObjectId id);
+        public Task<ClubEvent?> GetByClubEventId(ObjectId id);
 
         // UPDATE
         public Task UpdateClubEvent(ClubEvent clubEvent);

@@ -25,7 +25,7 @@ namespace Clubies.Services
         }
 
         // READ BY ID
-        public async Task<ClubEvent?> GetByUserId(ObjectId id)
+        public async Task<ClubEvent?> GetByClubEventId(ObjectId id)
         {
             using var context = contextFactory.CreateDbContext();
 

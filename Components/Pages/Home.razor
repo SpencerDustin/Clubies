@@ -1,8 +1,9 @@
 ﻿@page "/"
-
+@inject AuthenticationStateProvider AuthenticationStateProvider
 @inject NavigationManager Navigation
 @layout HomeLayout
 @using Clubies.Models
+@using Microsoft.AspNetCore.Components.Authorization
 
 <PageTitle>Home</PageTitle>
 
@@ -18,14 +19,14 @@
 <br/>
 
 <div>
-    <NavLink class="btn btn-secondary" href="all-clubs">
+    <NavLink class="btn btn-secondary" href="search">
         Clubs To Join
     </NavLink>
 </div> 
 <br/>
 
 <div>
-    <NavLink class="btn btn-secondary" href="clubs-joined">
+    <NavLink class="btn btn-secondary" href="club">
         My Clubs
     </NavLink>
 </div>
@@ -52,6 +53,20 @@
     <br/>
 }
 
+@if (username != null)
+{
+    <p>@username</p>
+}
+
 @code {
     User currUser = new User();
+    string? username;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        username = user.Identity?.Name;
+    }
 }

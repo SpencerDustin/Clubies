@@ -13,9 +13,11 @@
 <button @onclick="AddUser">Add Test User</button>
 <button @onclick="AddClubEvent">Add Test ClubEvent (Press me before AddClub)</button>
 <button @onclick="AddClub">Add Club</button>
+<button @onclick="UpdateUser">Add clubId to user. (CLICK LAST)</button>
 
 @code {
     ObjectId clubEventId;
+    ObjectId clubId;
 
     public async Task AddUser()
     {
@@ -32,6 +34,15 @@
         };
 
         await UserService.CreateUser(user);
+    }
+
+    public async Task UpdateUser()
+    {
+        User? user = await UserService.GetByUsername(username);
+
+        user.Clubs.Add(clubId);
+
+        await UserService.UpdateUser(user);
     }
 
 
@@ -55,11 +66,12 @@
     public async Task AddClub()
     {
         User? user = await UserService.GetByUsername(username);
+        ObjectId clubId = ObjectId.GenerateNewId();
 
         Club club = new Club
         {
-            Id = ObjectId.GenerateNewId(),
-            Name = "Piglets",
+            Id = clubId,
+            Name = "Piglets But Better",
             Owner = user.Id,
             ClubEvents = [clubEventId],
         };

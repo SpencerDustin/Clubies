@@ -16,7 +16,7 @@ namespace Clubies.Services
         }
 
         // CREATE
-        public async Task CreateClubService(Club club)
+        public async Task CreateClub(Club club)
         {
             using var context = contextFactory.CreateDbContext();
 

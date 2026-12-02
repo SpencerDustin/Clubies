@@ -24,6 +24,15 @@
     <button type="button" class="btn btn-danger" @onclick="ClearFilters">Clear All Filters</button>
 </div> *@
 
+@foreach (Club club in Clubs)
+{
+    <div>
+        <h3>@club.Name</h3>
+
+        <ClubNavigation Club="club" />
+    </div>
+}
+
 @code {
-    private List<Club> ClubCollection { get; set; }
+    private List<Club> Clubs { get; set; }
 }

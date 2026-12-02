@@ -9,6 +9,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Clubies.Models;
+using MongoDB.Bson;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -82,7 +83,8 @@ app.MapPost("/login", async ([FromForm] String username, [FromForm] String passw
 
     var claims = new List<Claim>
     {
-        new Claim(ClaimTypes.Name, user.Username)
+        new Claim(ClaimTypes.Name, user.Username),
+        new Claim(ClaimTypes.NameIdentifier, user.Id.ToString())
     };
 
     // Authenticated identity

@@ -20,17 +20,6 @@ namespace Clubies.Models
         public List<ObjectId> Channels { get; set; } = [];
         public List<ObjectId> Members { get; set; } = [];
         public string? ClubPhoto { get; set; } = "Images/defaultclubimage.jpg";
-        public List<Tags>? ClubTags { get; set; } = [];
-
-
-        public override string ToString()
-        {
-            StringBuilder sb = new StringBuilder($"Club: {Name}")
-                .Append($" ({ClubTags})")
-                .Append($"\n\tOwner ID: {Owner}")
-                .Append($"Description: {Description}");
-
-            return sb.ToString();
-        }
+        public List<Tags> ClubTags { get; set; } = [];
     }
 }

@@ -15,6 +15,10 @@ namespace Clubies.Services.Interfaces
         // READ BY ID
         public Task<Club?> GetByClubId(ObjectId id);
 
+        //READ BY NAME
+
+        public Task<Club?> GetByName(string name);
+
         // UPDATE
         public Task UpdateClub(Club club);
         // DELETE

@@ -17,6 +17,10 @@
     resize: none;
 }
 
+.spacing {
+    margin-bottom: 15px;
+}
+
 /*Default*/
 html, body {
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;

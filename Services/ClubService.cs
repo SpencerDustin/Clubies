@@ -40,6 +40,14 @@ namespace Clubies.Services
             return await context.Clubs.FindAsync(id);
         }
 
+        // READ BY NAME
+        public async Task<Club?> GetByName(string name)
+        {
+            using var context = contextFactory.CreateDbContext();
+
+            return await context.Clubs.Where(n => n.Name == name).SingleOrDefaultAsync();
+        }
+
         // UPDATE
         public async Task UpdateClub(Club club)
         {

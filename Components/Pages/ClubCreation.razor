@@ -1,6 +1,7 @@
 ﻿@page "/create-club"
 
 @using Clubies.Models
+@using Clubies.Models.Enums
 @using Clubies.Services.Interfaces
 
 @inject IClubService ClubService
@@ -9,7 +10,7 @@
 <h3>Club Creation</h3>
 
 
-<EditForm Model="NewClub" FormName="CreateClubForm" OnValidSubmit="CreateClub">
+<EditForm Model="NewClub" FormName="CreateClubForm" OnValidSubmit="ValidateClub">
     <DataAnnotationsValidator />
 
     <InputText @bind-Value="NewClub.Name" placeholder="Name" autocomplete="off"></InputText>
@@ -25,12 +26,39 @@
 <br />
 
 @code {
-    private Club NewClub { get; set; } = new Club() ;
-    User pep = UserService.GetUserById();
+    private Club NewClub { get; set; } = new Club();
+    public string nameError = "";
+    public string descriptionError = "";
 
-    private async void CreateClub()
+    private async Task CreateClub()
     {
+        Console.WriteLine("help");
+        User temp = await UserService.GetByUsername("PepMaster007");
+        NewClub.Owner = temp.Id;
+        NewClub.Managers.Add(temp.Id);
+        NewClub.Members.Add(temp.Id);
+        NewClub.ClubPhoto = "Images/defaultclubimage.jpg";
+        // NewClub.ClubTags = Tags.
         await ClubService.CreateClubService(NewClub);
         Console.WriteLine("Club Created!");
+    }
+
+    public async Task ValidateClub()
+    {
+        bool validName = !string.IsNullOrWhiteSpace(NewClub.Name);
+        bool validDescription = !string.IsNullOrWhiteSpace(NewClub.Description);
+        bool nameIsFree = await ClubService.GetByName(NewClub.Name) == null;
+
+        if (validName && validDescription & nameIsFree)
+            await CreateClub();
+        else
+            ShowErrors(validName, nameIsFree, validDescription);
+    }
+
+    private void ShowErrors(bool validName, bool nameIsFree, bool validDescription)
+    {
+        nameError = validName ? "" : "Name can't be empty.";
+        nameError += nameIsFree ? "" : ((validName ? "" : "\n") + "Club name is already in use.");
+        descriptionError = validDescription ? "" : "Description of club can not be empty.";
     }
 }

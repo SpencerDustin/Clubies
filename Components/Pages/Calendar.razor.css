@@ -1,7 +1,7 @@
 /* CSS for Calendar component */
 
 .calendar {
-    height: 75vh;
+    height: 70vh;
     display: flex;
     flex-wrap: wrap;
 /*    justify-content: center;*/
@@ -13,6 +13,7 @@
 .day {
     height: 16%;
     width: 14%;
+    overflow-y: auto;
 }
 
 .sunday {
@@ -25,4 +26,28 @@
 
 .btn-nav {
     margin-left: 45%;
+}
+
+.calendar-num {
+    position: absolute;
+    top: 4px;
+    left:6px;
+}
+
+.color-legend {
+    width: 75%;
+    margin-left: 12%;
+    overflow-y: auto;
+}
+
+.color-dot {
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    border-radius:50%;
+    background-color: var(--club-color);
+}
+
+.event-time {
+    color: var(--club-color);
 }

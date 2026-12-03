@@ -55,7 +55,8 @@
         {
             Id = clubEventId,
             PostedBy = user.Id,
-            TimeOfPost = DateTime.Now
+            TimeOfPost = DateTime.Now,
+            DayOfEvent = new DateTime(2027,1,26, 14, 29, 0)
         };
 
         await ClubEventService.CreateClubEvent(clubEvent);
@@ -66,12 +67,12 @@
     public async Task AddClub()
     {
         User? user = await UserService.GetByUsername(username);
-        ObjectId clubId = ObjectId.GenerateNewId();
+        clubId = ObjectId.GenerateNewId();
 
         Club club = new Club
         {
             Id = clubId,
-            Name = "Piglets But Better",
+            Name = "Evil Club",
             Owner = user.Id,
             ClubEvents = [clubEventId],
         };

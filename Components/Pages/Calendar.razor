@@ -9,64 +9,85 @@
 @using Microsoft.AspNetCore.Components.Authorization
 @using MongoDB.Bson
 
+@if (username is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
 
-<h3 class="text-center">@monthAbr - @year</h3>
+
+    <h3 class="text-center">@monthAbr - @year</h3>
 
 
-<div class="d-flex">
-    <h3 class="sunday">Sunday</h3>
-    <h3 class="week-headers">Monday</h3> 
-    <h3 class="week-headers">Tuesday</h3>
-    <h3 class="week-headers">Wednesday</h3>
-    <h3 class="week-headers">Thursday</h3>
-    <h3 class="week-headers">Friday</h3>
-    <h3 class="week-headers">Saturday</h3>
-    
-</div>
+    <div class="d-flex">
+        <h3 class="sunday">Sunday</h3>
+        <h3 class="week-headers">Monday</h3> 
+        <h3 class="week-headers">Tuesday</h3>
+        <h3 class="week-headers">Wednesday</h3>
+        <h3 class="week-headers">Thursday</h3>
+        <h3 class="week-headers">Friday</h3>
+        <h3 class="week-headers">Saturday</h3>
 
-<div class="calendar">
+    </div>
 
-    
+    <div class="calendar">
 
-    @for(int i=0; i < 42; i++)
-    {
 
-        
-        <div class="border p-3 day">
-           
 
-            @if(i >= firstMonthDay && i < daysInMonth+firstMonthDay)
-            {
-                @(i-firstMonthDay + 1)
+        @for (int i = 0; i < 42; i++)
+        {
+            <button popovertarget="@year-@month-@(i - firstMonthDay + 1)" class="border p-3 day position-relative">
+            
 
-                
-                @* @if (await IsSameDay(i - firstMonthDay + 1))
+                @if (i >= firstMonthDay && i < daysInMonth + firstMonthDay)
                 {
-                    @club.Name
-                    @(club = null)
-                } *@
+                    <span class="calendar-num">@(i - firstMonthDay + 1)</span>
+                    <br />
+                    @foreach(EventInformation eventInformation in eventInformations)
+                    {
+                        if (new DateTime(eventInformation.Date.Year, eventInformation.Date.Month, eventInformation.Date.Day) 
+                            != new DateTime(year, month, i - firstMonthDay + 1)) continue;
 
-                
-                
-                @if (club != null)
-                {
-                    
+                        <p class="event-time" style="--club-color: @eventInformation.Color;">@eventInformation.Date.ToString("hh:mm tt")</p>  
+                    }
                 }
+            </button>
+
+            @if (i >= firstMonthDay && i < daysInMonth + firstMonthDay)
+            {
+                // Stops popovers from generating for days without events.
+                @if (!eventInformations.Any(e => e.Date.Date == new DateTime(year, month, i - firstMonthDay + 1))) continue;
+                
+                <div id="@year-@month-@(i - firstMonthDay + 1)" popover>
+
+                        @foreach (EventInformation eventInformation in eventInformations)
+                        {
+                            if (new DateTime(eventInformation.Date.Year, eventInformation.Date.Month, eventInformation.Date.Day)
+                                != new DateTime(year, month, i - firstMonthDay + 1)) continue;
+
+                            <h4>@eventInformation.ClubName</h4>
+                            @eventInformation.Date.ToString("hh:mm tt")
+                        }
+                </div>
             }
-        </div>
-    }
-    
-    
-    
+        }
+    </div>
 
+    <div class="color-legend border p-3">
+        @foreach (EventInformation eventInformation in eventInformations)
+        {
+            <p><span class="color-dot" style="--club-color: @eventInformation.Color"></span> 
+            @eventInformation.ClubName
+            </p>
+        }
 
+    </div>
 
-</div>
+    <button class="mt-1 btn-primary btn-nav" @onclick="PrevMonth">Prev</button>
+    <button class="mt-1 btn-primary" @onclick="NextMonth">Next</button>
 
-<button class="mt-1 btn-primary btn-nav" @onclick="PrevMonth">Prev</button>
-<button class="mt-1 btn-primary" @onclick="NextMonth">Next</button>
-
-
+}
 
 @code {
     private string? userId;
@@ -78,6 +99,8 @@
     private int currentMonthNum;
     private string monthAbr;
     private Club? club;
+    private List<EventInformation> eventInformations = [];
+    
 
     User currUser = new User();
     string? username;
@@ -113,34 +136,49 @@
         monthAbr = renderedDate.ToString("MMM");
     }
 
-    // private async Task<bool> IsSameDay(int curDay)
-    // {
-    //     User? user = await UserService.GetByUsername(username);
+    private async Task GetAllEvents()
+    {
+        User? user = await UserService.GetByUsername(username);
 
-    //     foreach(ObjectId clubId in user.Clubs)
-    //     {
-    //         Club? tempClub = await ClubService.GetByClubId(clubId);
+        if (user is null) return;
 
-    //         if (tempClub == null) break;
+        foreach(ObjectId clubId in user.Clubs)
+        {
+            Club? tempClub = await ClubService.GetByClubId(clubId);
+            if (tempClub == null) continue;
 
-    //         foreach(ObjectId clubEventId in tempClub.ClubEvents)
-    //         {
-    //             ClubEvent? tempClubEvent = await ClubEventService.GetByClubEventId(clubEventId);
+            foreach(ObjectId clubEventId in tempClub.ClubEvents)
+            {
+                ClubEvent? tempClubEvent = await ClubEventService.GetByClubEventId(clubEventId);
+                if (tempClubEvent == null) continue;
+                DateTime dateOfEvent = new DateTime(tempClubEvent.DayOfEvent.Year, tempClubEvent.DayOfEvent.Month, 
+                    tempClubEvent.DayOfEvent.Day, tempClubEvent.DayOfEvent.Hour, tempClubEvent.DayOfEvent.Minute, 0);
 
-    //             int eventYear = tempClubEvent.TimeOfPost.Year;
-    //             int eventMonth = tempClubEvent.TimeOfPost.Month;
-    //             int eventDay = tempClubEvent.TimeOfPost.Day;
-    //             DateTime eventDate = new DateTime(eventYear, eventMonth, eventDay);
-    //             DateTime actualDate = new DateTime(year, month, curDay);
-    //             if (eventDate == actualDate)
-    //             {
-    //                 club = tempClub;
-    //                 return true;
-    //             }
-    //         }
-    //     }
-    //     return false;
-    // }
+                EventInformation? tempEventInformation = eventInformations.SingleOrDefault(e => e.Date == dateOfEvent);
+
+                eventInformations.Add(new EventInformation
+                    {
+                        ClubName = tempClub.Name,
+                        Date = dateOfEvent
+                    });
+            }
+        }
+    }
+
+    private async Task GetClubColors()
+    {
+        List<string> colors = new List<string>{
+            "Red", "Blue", "Green", "DimGray", "Purple",
+            "SaddleBrown", "Salmon", "RoyalBlue", "PaleGreen",
+            "Wheat", "LightGreen", "IndianRed", "GoldenRod"
+    };
+        int colorIndex = 0;
+        foreach(EventInformation eventInformation in eventInformations)
+        {
+            eventInformation.Color = colors[colorIndex % colors.Count];
+            colorIndex++;
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -150,7 +188,11 @@
         username = user.Identity?.Name;
 
         // Redirected user to login page is not logged in.
-        if (username == null) Navigation.NavigateTo("/login");
+        if (username == null) 
+        {
+            Navigation.NavigateTo("/login");
+            return;
+        }
 
         if (user.Identity != null && user.Identity.IsAuthenticated)
             userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -161,9 +203,8 @@
         year = DateTime.Now.Year;
 
         UpdateRenderedDate();
-
-
-
+        await GetAllEvents();
+        await GetClubColors();
     }
 }
 
@@ -173,9 +214,14 @@
         -- IDEAS --
     TODO:
 
-    - If current day == eventTime display it.
+    - Color coded times that are scrollable
 
-    - Color coded events
+    - Scrollable Key at the bottom of the screen with the color and name of the club.
 
-    - If more than two events use a gray ...
+    - Clickable calendar days that pop open into a new page with all of the detailed information
+
+
+
+    -- ISSUES --
+    Create a model that contains the name and color, define these as the first thing in loading the page.
 *@

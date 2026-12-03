@@ -3,44 +3,65 @@
 @using Clubies.Models
 @using Clubies.Models.Enums
 @using Clubies.Services.Interfaces
+@using Microsoft.AspNetCore.Components.Authorization
 
+@rendermode InteractiveServer
+
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager Navigation
 @inject IClubService ClubService
 @inject IUserService UserService
 
 <h3>Club Creation</h3>
+<PageTitle>Create Club</PageTitle>
 
+    <EditForm Model="NewClub" FormName="CreateClubForm" OnValidSubmit="ValidateClub">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
 
-<EditForm Model="NewClub" FormName="CreateClubForm" OnValidSubmit="ValidateClub">
-    <DataAnnotationsValidator />
+        <InputText @bind-Value="NewClub.Name" placeholder="Name" autocomplete="off"></InputText>
+        <span class="errorMessage">@nameError</span>
+        <br />
 
-    <InputText @bind-Value="NewClub.Name" placeholder="Name" autocomplete="off"></InputText>
-    <ValidationMessage For="() => NewClub.Name" />
-    <br />
+        <InputTextArea @bind-Value="NewClub.Description" class="custom-input" placeholder="Club Description" autocomplete="off"></InputTextArea>
+        <span class="errorMessage">@descriptionError</span>
+        <br />
 
-    <InputTextArea @bind-Value="NewClub.Description" class="custom-input" placeholder="Club Description" autocomplete="off"></InputTextArea>
-    <ValidationMessage For="() => NewClub.Description" />
-    <br />
-
-    <input type="submit" value="Create Club" />
-</EditForm>
+        <input type="submit" value="Create Club" />
+    </EditForm>
 <br />
 
 @code {
-    private Club NewClub { get; set; } = new Club();
-    public string nameError = "";
-    public string descriptionError = "";
+    User currUser = new User();
+    string? username;
+
+    private Club? NewClub { get; set; } = new Club();
+    public string nameError = "\n";
+    public string descriptionError = "\n";
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        username = user.Identity?.Name;
+        Console.WriteLine(username);
+        currUser = await UserService.GetByUsername(username);
+        Console.WriteLine(currUser);
+    }
 
     private async Task CreateClub()
     {
         Console.WriteLine("help");
-        User temp = await UserService.GetByUsername("PepMaster007");
-        NewClub.Owner = temp.Id;
-        NewClub.Managers.Add(temp.Id);
-        NewClub.Members.Add(temp.Id);
+        NewClub.Owner = currUser.Id;
+        NewClub.Managers.Add(currUser.Id);
+        NewClub.Members.Add(currUser.Id);
         NewClub.ClubPhoto = "Images/defaultclubimage.jpg";
         // NewClub.ClubTags = Tags.
-        await ClubService.CreateClubService(NewClub);
+        await ClubService.CreateClub(NewClub);
         Console.WriteLine("Club Created!");
+        Navigation.NavigateTo("/club");
     }
 
     public async Task ValidateClub()

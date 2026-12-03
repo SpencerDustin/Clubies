@@ -4,11 +4,14 @@
 @inject NavigationManager Navigation
 @inject IUserService UserService
 @inject IHashingService Hashing
+@using System.Text.RegularExpressions
 @using Clubies.Services.Interfaces
 @using Microsoft.AspNetCore.Components.Authorization
 
+<PageTitle>Change Info</PageTitle>
+
 <h3>ChangeInfo</h3>
-<InputText @bind-Value="NewChange">@BoxInfo</InputText>
+<InputText @bind-Value="NewChange" autocomplete="off" type="@(BoxInfo == "New Password" ? "password" : "text")">@BoxInfo</InputText>
 @if (ThingToChange == "username")
 {
 	@(BoxInfo = "New Username")
@@ -25,8 +28,14 @@ else if (ThingToChange == "password")
 {
 	@(BoxInfo = "New Password")
 	<br />
+	<InputText @bind-Value="NewChange2" autocomplete="off" type="password">Confirm Password</InputText>
+	<br />
 	<button @onclick="ChangePassword">Change Password</button>
+
 }
+<div>
+	@ErrorMessage
+</div>
 
 @code 
 {
@@ -36,6 +45,7 @@ else if (ThingToChange == "password")
 	public string? ErrorMessage { get; set; }
 	public string BoxInfo { get; set; }
 	public string NewChange { get; set; }
+	public string NewChange2 { get; set; }
 	public string MethodToCall { get; set; }
 
 	string? username;
@@ -51,7 +61,7 @@ else if (ThingToChange == "password")
 
 	public async Task ChangeUsername()
 	{
-		if (ValidateUsername())
+		if (await ValidateUsername())
 		{
 			currUser.Username = NewChange;
 			await UserService.UpdateUser(currUser);
@@ -59,9 +69,11 @@ else if (ThingToChange == "password")
 		}
 	}
 
-	private bool ValidateUsername()
+	private async Task<bool> ValidateUsername()
 	{
-		return true;
+		bool isValid = !string.IsNullOrWhiteSpace(NewChange);
+		bool usernameFree = await UserService.GetByUsername(NewChange) == null;
+		return isValid && usernameFree;
 	}
 
 	public async Task ChangePhoneNumber()
@@ -76,7 +88,10 @@ else if (ThingToChange == "password")
 
 	private bool ValidatePhoneNumber()
 	{
-		return true;
+
+		bool isValid = Regex.IsMatch(NewChange, @"^(?=(?:\D*\d){7,15}\D*$)\+?[\d\s().-]+$");
+		ErrorMessage = $"Phone number is not valid: {NewChange}";
+		return isValid;
 	}
 
 	public async Task ChangePassword()
@@ -91,7 +106,26 @@ else if (ThingToChange == "password")
 
 	private bool ValidatePassword()
 	{
-		return true;
+		bool containsCapitalCharacter = Regex.IsMatch(NewChange, @"[A-Z]");
+		bool containsNumber = Regex.IsMatch(NewChange, @"\d");
+		bool containsSpecialCharacter = Regex.IsMatch(NewChange, @"[!@#$%^&*]");
+		bool passwordHasGoodRange = NewChange.Length >= 6 && NewChange.Length <= 100;
+		bool passwordMathces = NewChange == NewChange2;
+		bool confirmPasswordError;
+		ErrorMessage = "";
+		if (!containsCapitalCharacter || !containsNumber || !containsSpecialCharacter || !passwordHasGoodRange)
+			ErrorMessage = "Password needs:";
+		if (!containsCapitalCharacter)
+			ErrorMessage += "\n\tAt least 1 capital";
+		if (!containsNumber)
+			ErrorMessage += "\n\tAt least 1 number";
+		if (!containsSpecialCharacter)
+			ErrorMessage += "\n\tAt least 1 special character";
+		if (!passwordHasGoodRange)
+			ErrorMessage += "\n\tHas to contain between 8-100 characters";
+		if (!passwordMathces)
+			ErrorMessage += "\n\tPasswords do not match";
+		return containsCapitalCharacter && containsNumber && containsSpecialCharacter && passwordHasGoodRange && passwordMathces;
 	}
 
 	private void PostUpdate()

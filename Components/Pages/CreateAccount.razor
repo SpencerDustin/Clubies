@@ -7,6 +7,8 @@
 @using Clubies.Models
 @using Clubies.Services.Interfaces
 
+<PageTitle>Create Account</PageTitle>
+
 <h3>CreateAccount</h3>
 
 <div class="registration-form">
@@ -53,6 +55,9 @@
             <input type="submit" value="Register" />
         </div>
     </EditForm>
+    <div>
+        <NavLink href="/login">Log In With A Prexisting Account</NavLink>
+    </div>
 </div>
 
 @code {
@@ -87,10 +92,10 @@
         if (!string.IsNullOrWhiteSpace(NewUser.PhoneNumber))
             validPhoneNumber = Regex.IsMatch(NewUser.PhoneNumber, @"^(?=(?:\D*\d){7,15}\D*$)\+?[\d\s().-]+$");
 
-        if (ValidUsername && ValidFirstName && ValidLastName && ValidEmail && ValidPassword && validPhoneNumber && UsernameIsFree)
+        if (ValidUsername && ValidFirstName && ValidLastName && ValidEmail && ValidPassword && validPhoneNumber && UsernameIsFree && EmailIsFree)
             await AddUser();
         else
-            ShowErrors(ValidUsername, ValidFirstName, ValidLastName, ValidEmail, validPhoneNumber, UsernameIsFree);
+            ShowErrors(ValidUsername, ValidFirstName, ValidLastName, ValidEmail, validPhoneNumber, UsernameIsFree, EmailIsFree);
     }
 
 
@@ -117,13 +122,14 @@
         return containsCapitalCharacter && containsNumber && containsSpecialCharacter && passwordHasGoodRange && passwordMathces;
     }
 
-    private void ShowErrors(bool validUsername, bool validFirstName, bool validLastName, bool validEmail, bool validPhoneNumber, bool usernameIsFree)
+    private void ShowErrors(bool validUsername, bool validFirstName, bool validLastName, bool validEmail, bool validPhoneNumber, bool usernameIsFree, bool emailIsFree)
     {
         usernameError = validUsername ? "" : "Username can't be empty";
         usernameError += usernameIsFree ? "" : ((validUsername ? "" : "\n") + "Username is already taken");
         firstNameError = validFirstName ? "" : "First name can't be empty";
         lastNameError = validLastName? "" : "Last name can't be empty";
         emailError = validEmail? "" : "Email does not fit the format of neumont email";
+        emailError += emailIsFree ? "" : ((validEmail ? "" : "\n") + "Email is already in use");
         phoneError = validPhoneNumber ? "" : "Phone number is not a proper phone number";
 
     }

@@ -7,6 +7,8 @@
 @using Clubies.Services.Interfaces
 @using Microsoft.AspNetCore.Components.Authorization
 
+<PageTitle>Settings</PageTitle>
+
 <h3>Settings</h3>
 
 <div class="settings-options">
@@ -46,6 +48,7 @@
 
 	public async Task Logout()
 	{
+		// HttpContext.SignOutAsync();
 		Navigation.NavigateTo("/login");
 	}
 

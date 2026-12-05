@@ -1,4 +1,4 @@
-﻿@page "/club/member"
+﻿@page "/club/member/{ClubName}"
 @using Clubies.Models
 @using MongoDB.Bson
 @rendermode InteractiveServer
@@ -104,7 +104,7 @@ else
         {
             @foreach (ObjectId managers in club.Managers)
             {
-                <p>@managers</p>
+                <p>@manager</p>
             }
         }
         else
@@ -161,13 +161,13 @@ else
     private bool isManager = false;
     private bool joinedClub = true;
 
-    public bool ShowMembers { get; set; } = false;
+    private bool ShowMembers { get; set; } = false;
 
-    public bool ShowManagers { get; set; } = false;
+    private bool ShowManagers { get; set; } = false;
 
-    public bool ShowEvents { get; set; } = false;
+    private bool ShowEvents { get; set; } = false;
 
-    public bool ShowAnnouncements { get; set; } = false;
+    private bool ShowAnnouncements { get; set; } = false;
 
     protected async override Task OnInitializedAsync()
     {

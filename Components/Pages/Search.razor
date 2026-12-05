@@ -2,37 +2,72 @@
 @using Clubies.Models
 @using MongoDB.Bson
 @rendermode InteractiveServer
+@inject IClubService ClubService
 
 <PageTitle>Club Search</PageTitle>
-@* 
+
+<h1>Discover Clubs</h1>
+
+<!----------------------- SEARCH FOR CLUBS ----------------------->
 <h3>Search Club</h3>
+
 <div class="search-body">
-    <Input @bind-Value="SearchTerm" @bind-Value:event="oninput" placeholder="Search by title" />
+    <Input @bind-Value="SearchName" @bind-Value:event="oninput" placeholder="Search by Club Name" />
 
-    <Input @bind-Value="GenreFilter" @bind-Value:event="oninput" placeholder="Search by genre" />
-
-    <Input @bind-Value="PlatformFilter" @bind-Value:event="oninput" placeholder="Search by platform" />
-
-    <InputSelect TValue="GameRating?" placeholder="Select By Rating" @bind-Value="RatingFilter">
-        <option value="">All Rating</option>
-        @foreach (GameRating rating in Enum.GetValues<GameRating>())
-        {
-            <option value=@rating>@rating</option>
-        }
-    </InputSelect>
+    <Input @bind-Value="DescriptionFilter" @bind-Value:event="oninput" placeholder="Search by Description" />
 
     <button type="button" class="btn btn-danger" @onclick="ClearFilters">Clear All Filters</button>
-</div> *@
+</div> 
 
-@foreach (Club club in Clubs)
+
+@if (Clubs == null)
 {
-    <div>
-        <h3>@club.Name</h3>
+    <p>Loading clubs....</p>
+}
+else if (Clubs.Count == 0)
+{
+    <p>No clubs have been created yet. </p>
+} 
+else
+{
+    <p>
+        Total Clubs: @Clubs.Count(c => c.Name.ToLower().Contains(SearchName.ToLower())
+                                   && c.Description.ToLower().Contains(DescriptionFilter.ToLower()))
+    </p>
 
-        <ClubNavigation Club="club" />
+    <div class="club-search-results">
+
+        @foreach (Club club in Clubs.Where(c => c.Name.ToLower().Contains(SearchName.ToLower())
+                                   && c.Description.ToLower().Contains(DescriptionFilter.ToLower())))
+        {
+            <div>
+
+                <ClubNavigation Club="club" />
+
+            </div>
+        }
+
     </div>
 }
 
+
 @code {
-    private List<Club> Clubs { get; set; }
+    private List<Club>? Clubs;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Clubs = await ClubService.GetAllClubs();
+    }
+
+    // ----------------------- SEARCH CODE STUFF -----------------------
+
+    private string SearchName { get; set; } = "";
+
+    private string DescriptionFilter { get; set; } = "";
+
+    private void ClearFilters()
+    {
+        SearchName = "";
+        DescriptionFilter = "";
+    }
 }

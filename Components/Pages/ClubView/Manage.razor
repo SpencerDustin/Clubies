@@ -1,4 +1,4 @@
-﻿@page "/club/manage"
+﻿@page "/club/manage/{ClubName}"
 @using Clubies.Models
 @using MongoDB.Bson
 @rendermode InteractiveServer
@@ -100,9 +100,9 @@ else
 
         @if (Club.Managers != null && Club.Managers.Count > 0)
         {
-            @foreach (ObjectId managers in Club.Managers)
+            @foreach (ObjectId manager in Club.Managers)
             {
-                <p>@managers</p>
+                <p>@manager</p>
             }
         }
         else
@@ -147,19 +147,22 @@ else
 }
 
 @code {
+    [Parameter]
+    public string ClubName { get; set; } = "";
+
     public Club? Club { get; set; }
 
-    public bool ShowMembers { get; set; } = false;
+    private bool ShowMembers { get; set; } = false;
 
-    public bool ShowManagers { get; set; } = false;
+    private bool ShowManagers { get; set; } = false;
 
-    public bool ShowEvents { get; set; } = false;
+    private bool ShowEvents { get; set; } = false;
 
-    public bool ShowAnnouncements { get; set; } = false;
+    private bool ShowAnnouncements { get; set; } = false;
 
-    public bool ShowRemoveMember { get; set; } = false;
+    private bool ShowRemoveMember { get; set; } = false;
 
-    protected override void OnInitialized()
+    protected override async Task OnParametersSetAsync()
     {
         Club = new Club
             {
@@ -179,9 +182,16 @@ else
 
     }
 
-    private void RemoveMember(ObjectId member)
+    private async Task RemoveMember(ObjectId member)
     {
+        if (Club?.Members == null)
+        {
+            return;
+        }
+
         Club?.Members?.Remove(member);
+
+        await ClubService.UpdateClub(Club);
     }
 
     private void ViewRemoveMember()

@@ -23,6 +23,11 @@
 
 .errorMessage {
     color: red;
+    font-size: 20px;
+}
+
+.validation-message {
+    display: none;
 }
 
 .registration-form {

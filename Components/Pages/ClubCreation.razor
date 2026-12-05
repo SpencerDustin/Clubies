@@ -15,20 +15,45 @@
 <h3>Club Creation</h3>
 <PageTitle>Create Club</PageTitle>
 
-    <EditForm Model="NewClub" FormName="CreateClubForm" OnValidSubmit="ValidateClub">
-        <DataAnnotationsValidator />
-        <ValidationSummary />
+<EditForm Model="NewClub" FormName="CreateClubForm" OnValidSubmit="ValidateClub">
+    <DataAnnotationsValidator />
+    @* <ValidationSummary /> *@
 
-        <InputText @bind-Value="NewClub.Name" placeholder="Name" autocomplete="off"></InputText>
+    <InputText @bind-Value="NewClub.Name" placeholder="Name" autocomplete="off"></InputText>
+    <br />
+    @if (string.IsNullOrEmpty(nameError))
+    {
         <span class="errorMessage">@nameError</span>
         <br />
+    }
 
-        <InputTextArea @bind-Value="NewClub.Description" class="custom-input" placeholder="Club Description" autocomplete="off"></InputTextArea>
+    <InputTextArea @bind-Value="NewClub.Description" class="custom-input" placeholder="Club Description" autocomplete="off"></InputTextArea>
+    <br />
+    @if (string.IsNullOrEmpty(descriptionError))
+    {
         <span class="errorMessage">@descriptionError</span>
         <br />
+    }
+    
+    <label>Club Tags</label>
+    <br />
+    @foreach (var tag in Enum.GetValues<Tags>())
+    {
+        <label>
+            <input type="checkbox"
+                   class=""
+                   checked="@NewClub.ClubTags.Contains(tag)"
+                   @onchange="e => ToggleTag(tag, (bool)e.Value!)" />
+            @tag
+        </label>  
+        <br />
+    }
 
-        <input type="submit" value="Create Club" />
-    </EditForm>
+
+  
+
+    <input type="submit" value="Create Club" />
+</EditForm>
 <br />
 
 @code {
@@ -38,6 +63,7 @@
     private Club? NewClub { get; set; } = new Club();
     public string nameError = "\n";
     public string descriptionError = "\n";
+    public string clubTagsError = "\n";
 
 
     protected override async Task OnInitializedAsync()
@@ -58,7 +84,6 @@
         NewClub.Managers.Add(currUser.Id);
         NewClub.Members.Add(currUser.Id);
         NewClub.ClubPhoto = "Images/defaultclubimage.jpg";
-        // NewClub.ClubTags = Tags.
         await ClubService.CreateClub(NewClub);
         Console.WriteLine("Club Created!");
         Navigation.NavigateTo("/club");
@@ -66,20 +91,30 @@
 
     public async Task ValidateClub()
     {
-        bool validName = !string.IsNullOrWhiteSpace(NewClub.Name);
-        bool validDescription = !string.IsNullOrWhiteSpace(NewClub.Description);
+        bool validName = !string.IsNullOrEmpty(NewClub.Name);
         bool nameIsFree = await ClubService.GetByName(NewClub.Name) == null;
+        bool validDescription = !string.IsNullOrEmpty(NewClub.Description);
+        bool validTags = NewClub.ClubTags.Count > 0;
 
-        if (validName && validDescription & nameIsFree)
+        Console.WriteLine(NewClub.Description);
+
+        if (validName && validDescription && nameIsFree && validTags)
             await CreateClub();
         else
-            ShowErrors(validName, nameIsFree, validDescription);
+            ShowErrors(validName, nameIsFree, validDescription, validTags);
     }
 
-    private void ShowErrors(bool validName, bool nameIsFree, bool validDescription)
+    private void ShowErrors(bool validName, bool nameIsFree, bool validDescription, bool validTags)
     {
         nameError = validName ? "" : "Name can't be empty.";
         nameError += nameIsFree ? "" : ((validName ? "" : "\n") + "Club name is already in use.");
         descriptionError = validDescription ? "" : "Description of club can not be empty.";
+        clubTagsError = validTags ? "" : "You must select at least one tag for your club.";
+    }
+
+    private void ToggleTag(Tags tag, bool isChecked)
+    {
+        if (isChecked && !NewClub.ClubTags.Contains(tag)) NewClub.ClubTags.Add(tag);
+        else if (!isChecked) NewClub.ClubTags.Remove(tag);
     }
 }

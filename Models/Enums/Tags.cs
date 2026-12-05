@@ -10,6 +10,7 @@
         Literature,
         Tech,
         Debate,
-        Food
+        Food,
+        Art
     }
 }

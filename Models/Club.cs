@@ -24,6 +24,7 @@ namespace Clubies.Models
         public List<ObjectId> Members { get; set; } = [];
         [NotMapped]
         public string? ClubPhoto { get; set; } = "Images/defaultclubimage.jpg";
+        [Required]
         public List<Tags> ClubTags { get; set; } = [];
     }
 }

@@ -25,7 +25,7 @@ namespace Clubies.Services
         }
 
         // READ ALL
-        public async Task<List<Club>> GetAllUsers()
+        public async Task<List<Club>> GetAllClubs()
         {
             using var context = contextFactory.CreateDbContext();
 
@@ -63,6 +63,13 @@ namespace Clubies.Services
 
             context.Clubs.Remove(club);
             await context.SaveChangesAsync();
+        }
+
+        public async Task<Club?> GetByClubName(string name)
+        {
+            using var context = contextFactory.CreateDbContext();
+
+            return await context.Clubs.FirstOrDefaultAsync(c => c.Name == name);
         }
     }
 }

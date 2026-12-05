@@ -10,7 +10,7 @@ namespace Clubies.Services.Interfaces
         public Task CreateClub(Club club);
 
         // READ ALL
-        public Task<List<Club>> GetAllUsers();
+        public Task<List<Club>> GetAllClubs();
 
         // READ BY ID
         public Task<Club?> GetByClubId(ObjectId id);
@@ -23,5 +23,8 @@ namespace Clubies.Services.Interfaces
         public Task UpdateClub(Club club);
         // DELETE
         public Task DeleteClub(Club club);
+
+        // READ BY NAME
+        public Task<Club?> GetByClubName(string name);
     }
 }

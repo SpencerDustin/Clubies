@@ -8,15 +8,27 @@
 @inject NavigationManager Navigation
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
-<button @onclick="ViewClub">View Club</button>
+<div class="club-card">
+
+    <img src="/Images/defaultclubimage.jpg"
+         class="club-card-image"
+         alt="@Club.Name Image Art" />
+
+    
+    <h3>@Club.Name</h3>
+
+    <button class="btn btn-dark" @onclick="ViewClub">View Club</button>
+
+</div>
 
 @code {
     [Parameter, EditorRequired]
     public Club Club { get; set; } = null;
 
+
     private async Task ViewClub()
     {
-        if(Club == null)
+        if (Club == null)
         {
             return;
         }
@@ -27,7 +39,7 @@
         var user = authState.User;
 
         // Check if there signed in
-        if(user.Identity?.IsAuthenticated != true)
+        if (user.Identity?.IsAuthenticated != true)
         {
             Navigation.NavigateTo("/login");
             return;
@@ -43,10 +55,13 @@
             return;
         }
 
+
         // check permissions and find corrent club page view
+        string clubName = Uri.EscapeDataString(Club.Name);
+
         string destination = ClubAuthority.GetUserClubPage(Club, userId);
 
-        Navigation.NavigateTo(destination);
+        Navigation.NavigateTo($"{destination}/{clubName}");
 
     }
 }

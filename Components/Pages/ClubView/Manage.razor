@@ -2,6 +2,11 @@
 @using Clubies.Models
 @using MongoDB.Bson
 @rendermode InteractiveServer
+@using Microsoft.AspNetCore.Components.Authorization
+@inject IClubService ClubService
+@inject IUserService UserService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager Navigation
 
 <PageTitle>Club Details</PageTitle>
 
@@ -156,18 +161,12 @@ else
 
     protected override void OnInitialized()
     {
-        Club = new Club()
-        {
-            Id = ObjectId.GenerateNewId(),
-            Name = "testclub",
-            Description = "test bro",
-            Owner = ObjectId.GenerateNewId(),
-            Members = new List<ObjectId>(),
-            Managers = new List<ObjectId>(),
-            ClubEvents = new List<ObjectId>(),
-            Channels = new List<ObjectId>(),
-        };
-
+        Club = new Club
+            {
+                Id = ObjectId.GenerateNewId(),
+                Name = "Evil Club",
+                Owner = ObjectId.GenerateNewId(),
+            };
     }
 
     private void AddEvent()

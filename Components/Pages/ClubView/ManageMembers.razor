@@ -1,0 +1,190 @@
+﻿@page "/club/member/manage-members"
+@using Clubies.Models
+@using MongoDB.Bson
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Components.Authorization
+@inject IClubService ClubService
+@inject IUserService UserService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager Navigation
+
+<h3>Manage Members</h3>
+
+<EditForm EditContext="clubEditContext" OnSubmit="SaveRoles">
+<ValidationSummary/>
+
+@foreach (ClubMemberAssignment member in clubMembers)
+{
+    @member.User.Username
+
+    <InputSelect @bind-Value="member.Role" class="form-select w-25">
+        <option value="Member">Member</option>
+        <option value="Manager">Manager</option>
+        <option value="Owner">Owner</option>
+    </InputSelect>
+    <br />
+
+    <label>Remove Member?</label>
+    <InputCheckbox @bind-Value="member.Remove"></InputCheckbox>
+    <br/>
+    <br/>
+}
+    
+    <button class="btn btn-primary" type="submit">Save Roles</button>
+    
+</EditForm>
+
+
+
+@code {
+    private string? username;
+    private User? userObj;
+    private Club? club;
+    private List<ClubMemberAssignment> clubMembers = [];
+
+    private EditContext? clubEditContext;
+    private ValidationMessageStore? clubMessageStore;
+
+    private bool isOwner = false;
+    private bool isManager = false;
+    private bool joinedClub = true;
+
+    private async Task<Boolean> IsOwner()
+    {
+        return club!.Owner == userObj!.Id;
+    }
+
+    private void NavigateBack()
+    {
+        Navigation.NavigateTo("/club/member");
+    }
+
+    private async Task RemoveMembers()
+    {
+        // Remove from Club, check for manager and member roles.
+        // Remove from user
+        // Make a list and use distinct to remove from members.
+        List<ClubMemberAssignment> removeableClubMembers = clubMembers.Where(c => c.Remove).ToList();
+
+        foreach (ClubMemberAssignment removeMember in removeableClubMembers)
+        {
+            removeMember.User.Clubs.Remove(club!.Id);
+            if (removeMember.User.Clubs.Contains(club.Id)) await UserService.UpdateUser(removeMember.User);
+
+            // Club Database is not updated here because it's updated in SaveRoles()
+            if (club.Members.Contains(removeMember.User.Id)) club.Members.Remove(removeMember.User.Id);
+            if (club.Managers.Contains(removeMember.User.Id)) club.Members.Remove(removeMember.User.Id);
+        }
+        clubMembers = clubMembers.Except(removeableClubMembers).ToList();
+    }
+
+    private async Task SaveRoles()
+    {
+        await RemoveMembers();
+
+        if (!ValidateMembers()) return;
+
+        if (club!.Owner != userObj!.Id) return;
+        ClubMemberAssignment owner;
+        List<ClubMemberAssignment> owners = clubMembers.Where(c => c.Role == "Owner").ToList();
+
+        club!.Members = clubMembers.Where(m => m.Role == "Member" || m.Role == "Manager" || m.Role == "Owner")
+            .Select(m => m.User.Id).ToList();
+
+        club!.Managers = clubMembers.Where(m => m.Role == "Manager" || m.Role == "Owner")
+            .Select(m => m.User.Id).ToList();
+
+        if (owners.Count() == 1) {
+            // If we're changing owners give them access to all roles.
+            club!.Owner = owners[0].User.Id;
+            club!.Members.Add(owners[0].User.Id);
+            club!.Managers.Add(owners[0].User.Id);
+
+            // Make sure the current owner is still a manger and owner.
+            club!.Members.Add(userObj.Id);
+            club!.Managers.Add(userObj.Id);
+        }
+
+        
+
+        await ClubService.UpdateClub(club);
+
+        NavigateBack();
+    }
+
+    private async Task PopulateClubMembers()
+    {
+        foreach (ObjectId memberId in club!.Members)
+        {
+            if (memberId == club.Owner) continue;
+
+            User? user = await UserService.GetByUserId(memberId);
+
+            if (user == null) continue;
+
+            string role = club.Managers.Contains(memberId)
+                ? "Manager" : "Member";
+
+            clubMembers.Add(new ClubMemberAssignment
+            {
+                User = user,
+                Role = role
+            });
+        }
+    }
+
+    private bool ValidateMembers()
+    {
+        clubMessageStore!.Clear();
+
+        List<ClubMemberAssignment> owners = clubMembers.Where(c => c.Role == "Owner")
+            .ToList();
+
+        if (owners.Count() > 1)
+        {
+            clubMessageStore.Add(
+                new FieldIdentifier(clubMembers, string.Empty),
+                "Club cannot have multiple owners."
+            );
+        }
+
+        clubEditContext!.NotifyValidationStateChanged();
+
+        return !clubEditContext.GetValidationMessages().Any();
+    }
+
+    protected async override Task OnInitializedAsync()
+    {
+        club = await ClubService.GetByClubId(ObjectId.Parse("6b0e1667af3a39d6ca354321"));
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        username = user.Identity?.Name;
+
+        if (club == null)
+        {
+            Navigation.NavigateTo("/club");
+            return;
+        }
+        // If user is not logged in redirect to login and halt OnInitializedAsync()
+        if (username == null)
+        {
+            Navigation.NavigateTo("/login");
+            return;
+        }
+        userObj = await UserService.GetByUsername(username);
+
+        if (!(await IsOwner()))
+        {
+            Navigation.NavigateTo("/login");
+            return;
+        }
+
+        await PopulateClubMembers();
+        clubEditContext = new EditContext(clubMembers);
+        clubMessageStore = new ValidationMessageStore(clubEditContext);
+    }
+
+    // I need a dynamic view of all members and managers with a dropdown menu by each that allows owner to switch between a member / manager / manager
+    // Owner can only change one person to status of owner.
+    // A manager has both a manager and member role so I need to remove duplicates.
+}

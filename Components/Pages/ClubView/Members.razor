@@ -51,14 +51,14 @@ else
         @if (club != null && isOwner)
         {
 
-            <button class="club-buttons-indivdual" id="owner-button" @onclick='() => Navigation.NavigateTo("/club/member/manage-members")'>Manage Roles</button>
+            <button class="club-buttons-indivdual" id="owner-button" @onclick='() => Navigation.NavigateTo($"/club/member/manage-members/{ClubName}")'>Manage Roles</button>
 
         }
 
         @if (club != null && (isManager || isOwner))
         {
 
-            <button class="club-buttons-indivdual" id="manage-button" @onclick='() => Navigation.NavigateTo("/club/member/add-event")'>Add Event</button>
+            <button class="club-buttons-indivdual" id="manage-button" @onclick='() => Navigation.NavigateTo($"/club/member/add-event/{ClubName}")'>Add Event</button>
         
             <button class="club-buttons-indivdual" id="manage-button" @onclick="ViewManagers">Add Announcement</button>
 
@@ -102,7 +102,7 @@ else
 
         @if (club.Managers != null && club.Managers.Count > 0)
         {
-            @foreach (ObjectId managers in club.Managers)
+            @foreach (ObjectId manager in club.Managers)
             {
                 <p>@manager</p>
             }
@@ -156,6 +156,8 @@ else
     private User? userObj;
     private Club? club;
     private List<string> memberUsernames = [];
+    [Parameter]
+    public string ClubName { get; set; }
 
     private bool isOwner = false;
     private bool isManager = false;
@@ -171,7 +173,8 @@ else
 
     protected async override Task OnInitializedAsync()
     {
-        club = await ClubService.GetByClubId(ObjectId.Parse("6b0e1667af3a39d6ca354321"));
+        club = await ClubService.GetByClubName(ClubName);
+        if (club is null) Navigation.NavigateTo("");
         var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
         var user = authState.User;
         username = user.Identity?.Name;
@@ -227,7 +230,7 @@ else
         await UserService.UpdateUser(userObj);
 
         // Navigate the user away from the club page.
-        Navigation.NavigateTo("/club");
+        Navigation.NavigateTo("/search");
     }
 
     private async Task PopulateMemberUsernames()

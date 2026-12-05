@@ -49,7 +49,11 @@ else
                 {
                     <button type="button" class="club-join-button" @onclick="JoinClub">Join</button>
                 }
-                
+                else
+                {
+                    <button type="button" class="club-join-button" id="club-view-button" @onclick="ViewClub">View</button>
+                }
+
             }
 
         </div>
@@ -63,9 +67,14 @@ else
     private string? username;
     private User? userObj;
     private bool joinedClub = true;
+    [Parameter]
+    public string ClubName { get; set; }
 
     private async Task<bool> IsAlreadyMember()
     {
+        if (userObj.Clubs is null) return false;
+        if (userObj is null) return false;
+        if (club is null) return false;
         return userObj.Clubs.Any(c => c == club.Id);
     }
 
@@ -78,13 +87,18 @@ else
 
         await ClubService.UpdateClub(club);
         await UserService.UpdateUser(userObj);
-        Navigation.NavigateTo("/club/member");
+        Navigation.NavigateTo($"/club/member/{ClubName}");
+    }
 
+    private void ViewClub()
+    {
+        Navigation.NavigateTo($"/club/member/{ClubName}");
     }
 
     protected async override Task OnInitializedAsync()
     {
-        club = await ClubService.GetByClubId(ObjectId.Parse("6b0e1667af3a39d6ca354321"));
+        club = await ClubService.GetByClubName(ClubName);
+        // if (club is null) Navigation.NavigateTo("");
 
         var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
         var user = authState.User;

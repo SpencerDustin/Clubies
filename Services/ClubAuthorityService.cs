@@ -8,11 +8,11 @@ namespace Clubies.Services
     {
         public string GetUserClubPage(Club club, ObjectId userId)
         {
-            if (IsOwner(club, userId) || IsManager(club, userId))
-            {
-                return "/club/manage";
-            }
-            else if (IsMember(club, userId)) 
+            //if (IsOwner(club, userId) || IsManager(club, userId))
+            //{
+            //    return "/club/manage";
+            //}
+            if (IsMember(club, userId) || IsOwner(club, userId) || IsManager(club, userId))
             {
                 return "/club/member";
             }

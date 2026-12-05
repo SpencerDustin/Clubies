@@ -1,7 +1,9 @@
-﻿@page "/club/member"
+﻿@page "/club/member/{ClubName}"
 @using Clubies.Models
 @using MongoDB.Bson
 @rendermode InteractiveServer
+@using Clubies.Services.Interfaces
+@inject IClubService ClubService
 
 <PageTitle>Club Details</PageTitle>
 
@@ -71,9 +73,9 @@ else
 
         @if (Club.Managers != null && Club.Managers.Count > 0)
         {
-            @foreach (ObjectId managers in Club.Managers)
+            @foreach (ObjectId manager in Club.Managers)
             {
-                <p>@managers</p>
+                <p>@manager</p>
             }
         }
         else
@@ -118,30 +120,22 @@ else
 }
 
 @code {
+    [Parameter]
+    public string ClubName { get; set; } = "";
+
     public Club? Club { get; set; }
 
-    public bool ShowMembers { get; set; } = false;
+    private bool ShowMembers { get; set; } = false;
 
-    public bool ShowManagers { get; set; } = false;
+    private bool ShowManagers { get; set; } = false;
 
-    public bool ShowEvents { get; set; } = false;
+    private bool ShowEvents { get; set; } = false;
 
-    public bool ShowAnnouncements { get; set; } = false;
+    private bool ShowAnnouncements { get; set; } = false;
 
-    protected override void OnInitialized()
+    protected override async Task OnParametersSetAsync()
     {
-        Club = new Club()
-        {
-            Id = ObjectId.GenerateNewId(),
-            Name = "testclub",
-            Description = "test bro",
-            Owner = ObjectId.GenerateNewId(),
-            Members = new List<ObjectId>(),
-            Managers = new List<ObjectId>(),
-            ClubEvents = new List<ObjectId>(),
-            Channels = new List<ObjectId>(),
-        };
-
+        Club = await ClubService.GetByClubName(ClubName);
     }
 
     private void ViewMembers()

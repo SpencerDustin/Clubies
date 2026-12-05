@@ -1,4 +1,4 @@
-﻿@page "/club/member/add-event"
+﻿@page "/club/member/add-event/{ClubName}"
 @using Clubies.Models
 @using MongoDB.Bson
 @rendermode InteractiveServer
@@ -37,6 +37,8 @@
     {
         DayOfEvent = DateTime.Now
     };
+    [Parameter]
+    public string ClubName { get; set; }
 
     private bool isOwner = false;
     private bool isManager = false;
@@ -74,7 +76,7 @@
 
     private void NavigateBack()
     {
-        Navigation.NavigateTo("/club/member");
+        Navigation.NavigateTo($"/club/member/{ClubName}");
     }
 
     private async Task<Boolean> IsManager()
@@ -84,7 +86,8 @@
 
     protected async override Task OnInitializedAsync()
     {
-        club = await ClubService.GetByClubId(ObjectId.Parse("6b0e1667af3a39d6ca354321"));
+        club = await ClubService.GetByClubName(ClubName);
+        if (club is null) Navigation.NavigateTo("");
         var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
         var user = authState.User;
         username = user.Identity?.Name;

@@ -59,7 +59,9 @@
         // check permissions and find corrent club page view
         string clubName = Uri.EscapeDataString(Club.Name);
 
+        // I changed this to just member since it's the only utilized page currently.
         string destination = ClubAuthority.GetUserClubPage(Club, userId);
+        // string destination = "club/member";
 
         Navigation.NavigateTo($"{destination}/{clubName}");
 

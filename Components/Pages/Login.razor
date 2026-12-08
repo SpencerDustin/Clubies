@@ -1,4 +1,4 @@
-﻿@page "/Login"
+﻿@page "/login"
 @rendermode InteractiveServer
 @inject IHashingService Hashing
 @inject IUserService UserService
@@ -6,6 +6,7 @@
 @using Clubies.Services.Interfaces
 @using Microsoft.AspNetCore.Components
 
+<PageTitle>Log In</PageTitle>
 
 <h3>Login</h3>
 
@@ -32,6 +33,11 @@
             <input type="submit" value="Login" />
         </div>
     </form>
+    <div>
+        <NavLink href="/create-account">
+            Register an account
+        </NavLink>
+    </div>
 
 
     @* OLD LOGIN *@

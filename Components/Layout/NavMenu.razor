@@ -1,6 +1,6 @@
-﻿@* <div class="top-row ps-3 navbar navbar-dark">
+﻿<div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
-        <a class="navbar-brand" href="">Clubies</a>
+        <a class="navbar-brand" href="">@currentUser</a>
     </div>
 </div> *@
 
@@ -33,3 +33,13 @@
     </nav>
 </div>
 
+@code{
+    private string currentUser;
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        currentUser = user.Identity?.Name ?? "Clubies";
+    }
+}

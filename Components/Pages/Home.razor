@@ -6,58 +6,53 @@
 @layout HomeLayout
 @using Clubies.Models
 @using Microsoft.AspNetCore.Components.Authorization
+@rendermode InteractiveServer
 
 <PageTitle>Home</PageTitle>
 
-<h1>Clubyiees</h1>
+<div class="home-page">
+    <h1>Clubyiees</h1>
 
-<p>Welcome to Clubyiees!</p>
+    <p class="welcome">Welcome to Clubyiees!</p>
 
-@if (currUser == null)
-{
-    <div>
-        <NavLink class="btn btn-secondary" href="Login">
-            Login/Create Account
-        </NavLink>
+    <div class="home-buttons">
+        @if (currUser == null)
+        {
+            <button class="home-button" @onclick='() => Navigation.NavigateTo("/login")'>
+                Login/Create Account
+            </button>
+            <br />
+        }
+        else
+        {
+            <button class="home-button" @onclick='() => Navigation.NavigateTo("/calendar")'>
+                Calendar
+            </button>
+
+            <button class="home-button" @onclick='() => Navigation.NavigateTo("/search")'>
+                All Clubs
+            </button>
+
+            <button class="home-button" @onclick='() => Navigation.NavigateTo("/club")'>
+                My Clubs
+            </button>
+
+        }
     </div>
-    <br />
-}
-else
-{
-    <div class="nav-wrapper">
-        <NavLink class="spacing btn btn-secondary" href="calendar">
-            Calendar
-        </NavLink>
-    </div>
-
-    <div>
-        <NavLink class="spacing btn btn-secondary" href="search">
-            Clubs To Join
-        </NavLink>
-    </div>
-
-    <div>
-        <NavLink class="spacing btn btn-secondary" href="club">
-            My Clubs
-        </NavLink>
-    </div>
-
-}
+</div>
 
 @*This is a button that only shows up for people who can create clubs*@
 @if (!string.IsNullOrEmpty(currUser!.PhoneNumber)) @*Only shows up if User has verified Phone Number*@
-{ 
-    <div>
-        <NavLink class="btn btn-secondary" href="create-club">
-            Create Club
-        </NavLink>
-    </div>
-    <br/>
+{
+    <button class="home-button" @onclick='() => Navigation.NavigateTo("/create-club")'>
+        Create Club
+    </button>
+    <br />
 }
 
 @if (username != null)
 {
-    <p>@username</p>
+    <p class="username">@username</p>
 }
 
 @code {

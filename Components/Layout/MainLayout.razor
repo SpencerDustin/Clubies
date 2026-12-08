@@ -1,19 +1,36 @@
 ﻿@inherits LayoutComponentBase
 
 <div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
 
-    <main>
+    <header class="clubies-header">
+        <div class="logotitle">
+            <img src="/Images/logo.jpg" alt="Neumont clubies logo" />
+            <h5>Clubies</h5>
+        </div>
+
         <div class="top-right">
             <a href="settings" target="_blank">Settings</a> @*redirect to settings*@
         </div>
+    </header>
 
-        <article class="content px-4">
-            @Body
-        </article>
-    </main>
+    <div class="page-body">
+
+        <div class="sidebar">
+            <NavMenu />
+        </div>
+
+        <main>
+            <article class="content">
+                @Body
+            </article>
+        </main>
+
+
+    </div>
+    <footer class="clubies-footer">
+        <span>&copy; @DateTime.Now.Year Clubies. All rights reserved.</span>
+        <span>Developed by Clubies Studios</span>
+    </footer>
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>

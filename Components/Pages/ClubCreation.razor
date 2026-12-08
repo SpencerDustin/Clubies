@@ -9,6 +9,7 @@
 
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject NavigationManager Navigation
+@inject IClubAuthorityService ClubAuthority
 @inject IClubService ClubService
 @inject IUserService UserService
 
@@ -78,33 +79,30 @@
         username = user.Identity?.Name;
         Console.WriteLine(username);
         currUser = await UserService.GetByUsername(username);
-        Console.WriteLine(currUser);
     }
 
     private async Task CreateClub()
     {
-        Console.WriteLine("help");
-        NewClub.Owner = currUser.Id;
+        NewClub!.Owner = currUser.Id;
         NewClub.Managers.Add(currUser.Id);
         NewClub.Members.Add(currUser.Id);
         NewClub.ClubPhoto = "Images/defaultclubimage.jpg";
         await ClubService.CreateClub(NewClub);
+        currUser.Clubs.Add(NewClub.Id);
+        await UserService.UpdateUser(currUser);
         Console.WriteLine("Club Created!");
-        Navigation.NavigateTo("/club");
+
+        string clubName = Uri.EscapeDataString(NewClub.Name);
+        string destination = ClubAuthority.GetUserClubPage(NewClub, currUser.Id);
+        Navigation.NavigateTo($"{destination}/{clubName}");
     }
 
     public async Task ValidateClub()
     {
-
         bool validName = !string.IsNullOrWhiteSpace(NewClub!.Name);
         bool nameIsFree = await ClubService.GetByName(NewClub.Name) == null;
         bool validDescription = !string.IsNullOrWhiteSpace(NewClub.Description);
         bool validTags = NewClub.ClubTags.Count > 0;
-
-        Console.WriteLine(NewClub.Description);
-        Console.WriteLine(NewClub.Name);
-        Console.WriteLine(NewClub.ClubTags.Count);
-        
 
         if (validName && validDescription && nameIsFree && validTags)
             await CreateClub();

@@ -35,7 +35,7 @@ else
                                    && c.Description.ToLower().Contains(DescriptionFilter.ToLower()))
     </p>
 
-    <div class="club-search-results">
+    <div class="club-layout">
 
         @foreach (Club club in Clubs.Where(c => c.Name.ToLower().Contains(SearchName.ToLower())
                                    && c.Description.ToLower().Contains(DescriptionFilter.ToLower())))

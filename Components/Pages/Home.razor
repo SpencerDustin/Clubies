@@ -16,7 +16,7 @@
     <p class="welcome">Welcome to Clubyiees!</p>
 
     <div class="home-buttons">
-        @if (currUser == null)
+        @if (string.IsNullOrEmpty(username))
         {
             <button class="home-button" @onclick='() => Navigation.NavigateTo("/login")'>
                 Login/Create Account
@@ -33,22 +33,23 @@
                 All Clubs
             </button>
 
-            <button class="home-button" @onclick='() => Navigation.NavigateTo("/club")'>
+            <button class="home-button" @onclick='() => Navigation.NavigateTo("/clubs-joined")'>
                 My Clubs
-            </button>
+            </button>            
 
+            @*This is a button that only shows up for people who can create clubs*@
+            @if (!string.IsNullOrEmpty(currUser!.PhoneNumber)) @*Only shows up if User has verified Phone Number*@
+            {
+                <button class="home-button" @onclick='() => Navigation.NavigateTo("/create-club")'>
+                    Create Club
+                </button>
+                <br />
+            }
         }
     </div>
 </div>
 
-@*This is a button that only shows up for people who can create clubs*@
-@if (!string.IsNullOrEmpty(currUser!.PhoneNumber)) @*Only shows up if User has verified Phone Number*@
-{
-    <button class="home-button" @onclick='() => Navigation.NavigateTo("/create-club")'>
-        Create Club
-    </button>
-    <br />
-}
+
 
 @if (username != null)
 {

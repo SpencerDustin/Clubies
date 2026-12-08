@@ -1,8 +1,11 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
+﻿@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IUserService UserService
+
+<div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
         <a class="navbar-brand" href="">@currentUser</a>
     </div>
-</div> 
+</div>
 
 <input type="checkbox" title="Navigation menu" class="navbar-toggler" />
 
@@ -19,7 +22,7 @@
 
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="calendar">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Calandar
+                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Calendar
             </NavLink>
         </div>
 
@@ -28,21 +31,42 @@
                 <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> All Clubs
             </NavLink>
         </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="create-club">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>Create Club
-            </NavLink>
-        </div>
+
+        @if (currUser != null && currentUser != "Clubies")
+        {
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="clubs-joined">
+                    <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> My Clubs
+                </NavLink>
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(currUser!.PhoneNumber))
+        {
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="create-club">
+                    <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>Create Club
+                </NavLink>
+            </div>
+        }
     </nav>
 </div>
 
-@code{
+@code {
+    User currUser = new User();
     private string currentUser;
+    
     protected override async Task OnInitializedAsync()
     {
         var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
         var user = authState.User;
 
         currentUser = user.Identity?.Name ?? "Clubies";
+
+        if (currentUser != null && currentUser != "Clubies")
+        {
+            currUser = await UserService.GetByUsername(currentUser);
+        }
+
     }
 }

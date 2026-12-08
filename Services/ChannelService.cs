@@ -42,7 +42,7 @@ namespace Clubies.Services
         }
 
         // READ BY ID
-        public async Task<Channel?> GetByUserId(ObjectId id)
+        public async Task<Channel?> GetByChannelId(ObjectId id)
         {
             using var context = contextFactory.CreateDbContext();
 
@@ -55,6 +55,18 @@ namespace Clubies.Services
 
             context.Channels.Remove(channel);
             await context.SaveChangesAsync();
+        }
+
+        public async Task<ObjectId> GenerateNewId()
+        {
+            while (true)
+            {
+                ObjectId newObjectId = ObjectId.GenerateNewId();
+                // If the ObjectId is already used.
+                if (await GetByChannelId(newObjectId) != null) continue;
+                // Return because its unique.
+                return newObjectId;
+            }
         }
     }
 }

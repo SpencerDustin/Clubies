@@ -48,5 +48,16 @@ namespace Clubies.Services
             context.Messages.Remove(message);
             await context.SaveChangesAsync();
         }
+        public async Task<ObjectId> GenerateNewId()
+        {
+            while (true)
+            {
+                ObjectId newObjectId = ObjectId.GenerateNewId();
+                // If the ObjectId is already used.
+                if (await GetByMessageId(newObjectId) != null) continue;
+                // Return because its unique.
+                return newObjectId;
+            }
+        }
     }
 }

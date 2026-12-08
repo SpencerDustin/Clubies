@@ -6,7 +6,8 @@ namespace Clubies.Models
     public class Channel
     {
         [BsonId]
-        public ObjectId Id { get; set; }
-        public String Name { get; set; } = "General";
+        public required ObjectId Id { get; set; }
+        public required string Name { get; set; } = "General";
+        public List<ObjectId> Messages { get; set; } = [];
     }
 }

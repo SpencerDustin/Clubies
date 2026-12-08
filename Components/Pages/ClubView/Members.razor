@@ -5,6 +5,9 @@
 @using Microsoft.AspNetCore.Components.Authorization
 @inject IClubService ClubService
 @inject IUserService UserService
+@inject IClubEventService ClubEventService
+@inject IChannelService ChannelService
+@inject IMessageService MessageService
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject NavigationManager Navigation
 
@@ -60,7 +63,6 @@ else
 
             <button class="club-buttons-indivdual" id="manage-button" @onclick='() => Navigation.NavigateTo($"/club/member/add-event/{ClubName}")'>Add Event</button>
         
-            <button class="club-buttons-indivdual" id="manage-button" @onclick="ViewManagers">Add Announcement</button>
 
         }
 
@@ -71,6 +73,8 @@ else
         <button class="club-buttons-indivdual" @onclick="ViewEvents">View Events</button>
 
         <button class="club-buttons-indivdual" @onclick="ViewAnnouncements">View Announcements</button>
+
+        <button class="club-buttons-indivdual" @onclick="ViewChatRoom">View Chat Room</button>
 
         @if (!(club.Owner == userObj.Id))
         {
@@ -102,9 +106,9 @@ else
 
         @if (club.Managers != null && club.Managers.Count > 0)
         {
-            @foreach (ObjectId manager in club.Managers)
+            @foreach (string managerUsername in managerUsernames)
             {
-                <p>@manager</p>
+                <p>@managerUsername</p>
             }
         }
         else
@@ -119,9 +123,12 @@ else
 
         @if (club.ClubEvents != null && club.ClubEvents.Count > 0)
         {
-            @foreach (ObjectId events in club.ClubEvents)
+            @foreach (ClubEvent clubEvent in eventInformations)
             {
-                <p>@events</p>
+                <p>@clubEvent.DayOfEvent.ToString("yyyy MMM hh:mm tt")</p>
+                <br />
+                <p>@clubEvent.Description</p>
+                <br />
             }
         }
         else
@@ -132,19 +139,53 @@ else
 
     @if (ShowAnnouncements)
     {
-        <h3>Club Announcements</h3>
+        // IF manger you can add announcments.
+        // OTHERWISE you just see announcements.
 
-        @if (club.Channels != null && club.Channels.Count > 0)
+        // Lets start with adding announcement, mostly just get code from add event pretty similar.
+        // Only thing needed is a body for the text and a submit button.
+        // IF they go past the availabe text box give them another row.
+
+        
+        @foreach (Message announcementMessages in announcementMessages)
         {
-            @foreach (ObjectId announcements in club.Channels)
-            {
-                <p>@announcements</p>
-            }
+            <p>@announcementMessages.SenderName</p>
+            <p>@announcementMessages.TimeStamp.ToString("hh:mm tt")</p>
+            <p>@announcementMessages.Content</p>
         }
-        else
+        if (isManager)
         {
-            <p>No Announcements Found</p>
+            <EditForm Model="@NewMessage" FormName="AddMessageForm" OnValidSubmit='() => AddMessage(NewMessage, "Announcement")'>
+                <DataAnnotationsValidator />
+
+                <label for="text" class="form-label">Text:</label>
+                <InputText id="text" @bind-Value="NewMessage.Content" class="form-control" />
+                <ValidationMessage For="() => NewMessage.Content" class="text-danger" />
+
+                <input type="submit" value="Create Announcement" class="btn btn-primary" />
+            </EditForm>
         }
+    }
+
+    @if (ShowChatRoom)
+    {
+
+        
+        @foreach (Message genMessages in listOfGenMessages)
+        {
+            <p>@genMessages.SenderName</p>
+            <p>@genMessages.TimeStamp.ToString("hh:mm tt")</p>
+            <p>@genMessages.Content</p>
+        }
+        <EditForm Model="@NewMessage" FormName="AddMessageForm" OnValidSubmit='() => AddMessage(NewMessage)'>
+            <DataAnnotationsValidator />
+
+            <label for="text" class="form-label">Text:</label>
+            <InputText id="text" @bind-Value="NewMessage.Content" class="form-control" />
+            <ValidationMessage For="() => NewMessage.Content" class="text-danger" />
+
+            <input type="submit" value="Submit" class="btn btn-primary" />
+        </EditForm>
     }
 }
 
@@ -156,6 +197,13 @@ else
     private User? userObj;
     private Club? club;
     private List<string> memberUsernames = [];
+    private List<string> managerUsernames = [];
+    private List<ClubEvent> eventInformations = [];
+    private List<Message> announcementMessages = [];
+    private List<Message> listOfGenMessages = [];
+    private Channel? announcements;
+    private Channel? generalMessages;
+    public Message NewMessage { get; set; } = new();
     [Parameter]
     public string ClubName { get; set; }
 
@@ -170,6 +218,8 @@ else
     private bool ShowEvents { get; set; } = false;
 
     private bool ShowAnnouncements { get; set; } = false;
+
+    private bool ShowChatRoom { get; set; } = false;
 
     protected async override Task OnInitializedAsync()
     {
@@ -233,9 +283,26 @@ else
         Navigation.NavigateTo("/search");
     }
 
-    private async Task PopulateMemberUsernames()
+    private async Task PopulateManagerUsernames()
     {
         // If memberUsernames have already been populated, don't run.
+        if (managerUsernames.Count() > 0) return;
+
+        foreach (ObjectId manager in club!.Managers)
+        {
+            User? user = await UserService.GetByUserId(manager);
+
+            if (user == null) throw new ArgumentNullException("User does not exist");
+
+            string username = user.Username;
+
+            managerUsernames.Add(username);
+        }
+    }
+
+    private async Task PopulateMemberUsernames()
+    {
+        // If managerUsernames have already been populated, don't run.
         if (memberUsernames.Count() > 0) return;
 
         foreach (ObjectId member in club!.Members) 
@@ -250,6 +317,161 @@ else
         }
     }
 
+    private async Task PopulateEventInformation()
+    {
+        // If eventInformation have already been populated, don't run.
+        if (eventInformations.Count() > 0) return;
+
+        foreach (ObjectId eventId in club!.ClubEvents)
+        {
+            ClubEvent? clubEvent = await ClubEventService.GetByClubEventId(eventId);
+
+            if (clubEvent == null) continue;
+
+            eventInformations.Add(clubEvent);
+        }
+    }
+
+    private async Task<bool> ChannelExists(string channelName = "General")
+    {
+        foreach (ObjectId channelId in club!.Channels)
+        {
+            Channel? channel = await ChannelService.GetByChannelId(channelId);
+
+            if (channel == null) continue;
+
+            if (channel.Name == channelName) return true;
+        }
+        return false;
+    }
+
+    private async Task<Channel> CreateChannel(string channelName = "General")
+    {
+        ObjectId newChannelId = await ChannelService.GenerateNewId();
+        Channel newChannel = new Channel
+        {
+            Id = newChannelId,
+            Name = channelName
+        };
+
+        await ChannelService.CreateChannel(newChannel);
+
+        club!.Channels.Add(newChannel.Id);
+        await ClubService.UpdateClub(club);
+
+        return newChannel;
+    }
+
+    private async Task AddMessage(Message newMessage, string channelName = "General")
+    {
+        newMessage.Id = await MessageService.GenerateNewId();
+        newMessage.SenderId = userObj.Id;
+        newMessage.TimeStamp = DateTime.Now;
+        newMessage.SenderName = userObj.Username;
+        if (channelName == "Announcement") 
+        {
+            if (announcements is null) throw new ArgumentNullException("announcements cannot be null and post a message.");
+            announcements.Messages.Add(newMessage.Id);
+            await MessageService.CreateMessage(newMessage);
+            await ChannelService.UpdateChannel(announcements);
+            announcementMessages = await GetAnnouncements();
+        }
+        else if (channelName == "General")
+        {
+            if (generalMessages is null) throw new ArgumentNullException("generalMessages cannot be null and post a message.");
+            generalMessages.Messages.Add(newMessage.Id);
+            await MessageService.CreateMessage(newMessage);
+            await ChannelService.UpdateChannel(generalMessages);
+            listOfGenMessages = await GetChatRoom();
+        }
+        else
+        {
+            throw new ArgumentNullException("channelName does not exist.");
+        }
+    }
+
+    private async Task<List<Message>> GetAnnouncements()
+    {
+        List<Message> messages = [];
+        if (announcements is null) throw new ArgumentNullException("Announcements is null.");
+        List<ObjectId> messageIds = announcements.Messages;
+        foreach (ObjectId messageId in messageIds)
+        {
+            Message message = await MessageService.GetByMessageId(messageId);
+            if (message is null) continue;
+            messages.Add(message);
+        }
+        return messages;
+    }
+
+    private async Task<List<Message>> GetChatRoom()
+    {
+        List<Message> messages = [];
+        if (generalMessages is null) throw new ArgumentNullException("generalMessages is null.");
+        List<ObjectId> messageIds = generalMessages.Messages;
+        foreach (ObjectId messageId in messageIds)
+        {
+            Message message = await MessageService.GetByMessageId(messageId);
+            if (message is null) continue;
+            messages.Add(message);
+        }
+        return messages;
+    }
+
+    private async Task PopulateAnnouncementMessages()
+    {
+        bool announcementExists = await ChannelExists("Announcement");
+
+        if (!announcementExists) 
+        {
+            announcements = await CreateChannel("Announcement");
+            announcementMessages = await GetAnnouncements();
+        }
+        else
+        {
+            // I need to use ClubIds to find 
+            List<ObjectId> channelIds = club!.Channels;
+            foreach (ObjectId channelId in channelIds)
+            {
+                announcements = await ChannelService.GetByChannelId(channelId);
+                if (announcements is null) continue;
+                if (announcements.Name == "Announcement")
+                {
+                    announcementMessages = await GetAnnouncements();
+                    // Existing messages were found exit the method.
+                    return;
+                }
+            }
+        }
+    }
+
+    private async Task PopulateGenericMessages()
+    {
+        bool generalExists = await ChannelExists("General");
+
+        if (!generalExists)
+        {
+            generalMessages = await CreateChannel();
+            listOfGenMessages = await GetChatRoom();
+        }
+        else
+        {
+            // I need to use ClubIds to find
+            List<ObjectId> channelIds = club!.Channels;
+            foreach (ObjectId channelId in channelIds)
+            {
+                generalMessages = await ChannelService.GetByChannelId(channelId);
+                if (generalMessages is null) continue;
+                if (generalMessages.Name == "General")
+                {
+                    listOfGenMessages = await GetChatRoom();
+                    // Existing messages were found exit the method.
+                    return;
+                }
+            }
+        }
+    }
+
     private async Task ViewMembers()
     {
         await PopulateMemberUsernames();
@@ -260,33 +482,53 @@ else
         ShowAnnouncements = false;
     }
 
-    private void ViewManagers()
+    private async Task ViewManagers()
     {
+        await PopulateManagerUsernames();
+
         ShowMembers = false;
         ShowManagers = true;
         ShowEvents = false;
         ShowAnnouncements = false;
     }
 
-    private void ViewEvents()
+    private async Task ViewEvents()
     {
+        await PopulateEventInformation();
+
         ShowMembers = false;
         ShowManagers = false;
         ShowEvents = true;
         ShowAnnouncements = false;
+        ShowChatRoom = false;
     }
 
-    private void ViewAnnouncements()
+    private async Task ViewAnnouncements()
     {
+        await PopulateAnnouncementMessages();
+
         ShowMembers = false;
         ShowManagers = false;
         ShowEvents = false;
         ShowAnnouncements = true;
+        ShowChatRoom = false;
+    }
+    private async Task ViewChatRoom()
+    {
+        await PopulateGenericMessages();
+
+        ShowMembers = false;
+        ShowManagers = false;
+        ShowEvents = false;
+        ShowAnnouncements = false;
+        ShowChatRoom = true;
     }
 
 
-    // Add Event - New page form MANGER AND UP
-    // Add Announcement - New page form MANGER AND UP
-    // Manage - New page form MANGER AND UP      chooses what role each member/manager has, hopefully not too bad? it's just a simple update form
+    
+    // -- TODO --
+    // Remove Add announcments 
+    // Announcements / club chat should be loaded with newest first.
+    // Should have a chat div above a message div where users/managers can type and submit messages.
 
 }

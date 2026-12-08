@@ -16,5 +16,6 @@ namespace Clubies.Services.Interfaces
         public Task UpdateMessage(Message message);
         // DELETE
         public Task MessageUser(Message message);
+        public Task<ObjectId> GenerateNewId();
     }
 }

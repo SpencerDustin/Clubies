@@ -171,10 +171,12 @@ else
                 ClubEvent? tempClubEvent = await ClubEventService.GetByClubEventId(clubEventId);
 
                 if (tempClubEvent == null) continue;
-                DateTime dateOfEvent = new DateTime(tempClubEvent.DayOfEvent.Year, tempClubEvent.DayOfEvent.Month, 
-                    tempClubEvent.DayOfEvent.Day, tempClubEvent.DayOfEvent.Hour, tempClubEvent.DayOfEvent.Minute, 0);
+                DateTime dateOfEvent = tempClubEvent.DayOfEvent.ToLocalTime();
 
                 EventInformation? tempEventInformation = eventInformations.SingleOrDefault(e => e.Date == dateOfEvent);
+
+                Console.WriteLine($"MongoDB Date: {tempClubEvent.DayOfEvent}");
+                Console.WriteLine($"Date Kind: {tempClubEvent.DayOfEvent.Kind}");
 
                 string? clubColor = IsDuplicateEvent(tempClub.Name);
 
@@ -194,6 +196,7 @@ else
                     });
             }
         }
+        eventInformations = eventInformations.OrderBy(e => e.Date).ToList();
     }
 
     private string? IsDuplicateEvent(string clubName)
@@ -207,11 +210,7 @@ else
 
     private void GetUniqueClubNamesInEventInformations()
     {
-        foreach (EventInformation eventInformation in eventInformations)
-        {
-            uniqueClubNames.Add(eventInformation.ClubName);
-        }
-        uniqueClubNames.Distinct().ToList();
+        uniqueClubNames = eventInformations.Select(e => e.ClubName).Distinct().ToList();
     }
 
     private bool IsUsernameUsed(string clubName)

@@ -16,8 +16,10 @@ namespace Clubies.Services.Interfaces
         public Task UpdateChannel(Channel channel);
 
         // READ BY ID
-        public Task<Channel?> GetByUserId(ObjectId id);
+        public Task<Channel?> GetByChannelId(ObjectId id);
         // DELETE
         public Task DeleteChannel(Channel channel);
+        // Generate unique ObjectId
+        public Task<ObjectId> GenerateNewId();
     }
 }

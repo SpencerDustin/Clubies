@@ -99,6 +99,12 @@ app.MapPost("/login", async ([FromForm] String username, [FromForm] String passw
     return Results.Redirect("/");
 });
 
+app.MapGet("/logout", async (HttpContext context) =>
+{
+    await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+    return Results.Redirect("/");
+});
+
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {

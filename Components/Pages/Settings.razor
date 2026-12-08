@@ -1,5 +1,61 @@
-﻿<h3>Settings</h3>
+﻿@page "/settings"
+@rendermode InteractiveServer
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager Navigation
+@inject IUserService UserService
+@using Clubies.Models
+@using Clubies.Services.Interfaces
+@using Microsoft.AspNetCore.Components.Authorization
+
+<PageTitle>Settings</PageTitle>
+
+<h3>Settings</h3>
+
+<div class="settings-options">
+	<button class="settings-card" @onclick="ChangeUsername">Change Username</button>
+	<button class="settings-card" @onclick="ChangePhone">Add Or Change Phone Number</button>
+	<button class="settings-card" @onclick="ChangePassword">Change Password</button>
+	<button class="settings-card" @onclick="Logout">Logout</button>
+	<button class="settings-card" @onclick="DeleteAccount">Delete Account</button>
+</div>
 
 @code {
+	User currUser = new User();
+	string? username;
 
+	protected override async Task OnInitializedAsync()
+	{
+		var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+		var user = authState.User;
+
+
+		username = user.Identity?.Name;
+	}
+
+	public async Task ChangeUsername()
+	{
+		Navigation.NavigateTo("/settings/change-info/username");
+	}
+
+	public async Task ChangePhone()
+	{
+		Navigation.NavigateTo("/settings/change-info/phone-number");
+	}
+
+	public async Task ChangePassword()
+	{
+		Navigation.NavigateTo("/settings/change-info/password");
+	}
+
+	public async Task Logout()
+	{
+		Navigation.NavigateTo("/logout", forceLoad: true);
+	}
+
+	public async Task DeleteAccount()
+	{
+		User userToDelete = await UserService.GetByUsername(username);
+		await UserService.DeleteUser(userToDelete);
+		Navigation.NavigateTo("/logout", forceLoad: true);
+	}
 }

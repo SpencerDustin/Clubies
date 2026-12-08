@@ -2,9 +2,12 @@
     <div class="container-fluid">
         <a class="navbar-brand" href="">@currentUser</a>
     </div>
-</div> *@
+</div> 
 
 <input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@using Microsoft.AspNetCore.Components.Authorization
 
 <div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
     <nav class="nav flex-column">

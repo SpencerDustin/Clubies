@@ -17,12 +17,12 @@
 
 .top-row {
     min-height: 3.5rem;
-    background-color: black;
+    color:white
 }
 
 .navbar-brand {
     font-size: 1.1rem;
-    color: black;
+    color: white;
     background-color: black;
 }
 

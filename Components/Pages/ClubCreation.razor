@@ -12,16 +12,16 @@
 @inject IClubService ClubService
 @inject IUserService UserService
 
-<h3>Club Creation</h3>
+<h1>Club Creation</h1>
 <PageTitle>Create Club</PageTitle>
 
-<EditForm Model="NewClub" FormName="CreateClubForm" OnValidSubmit="ValidateClub">
+<EditForm Model="NewClub" FormName="CreateClubForm" OnSubmit="ValidateClub">
     <DataAnnotationsValidator />
-    @* <ValidationSummary /> *@
+    <ValidationSummary />
 
-    <InputText @bind-Value="NewClub.Name" placeholder="Name" autocomplete="off"></InputText>
+    <InputText @bind-Value="NewClub!.Name" placeholder="Name" autocomplete="off"></InputText>
     <br />
-    @if (string.IsNullOrEmpty(nameError))
+    @if (!string.IsNullOrWhiteSpace(nameError))
     {
         <span class="errorMessage">@nameError</span>
         <br />
@@ -29,14 +29,20 @@
 
     <InputTextArea @bind-Value="NewClub.Description" class="custom-input" placeholder="Club Description" autocomplete="off"></InputTextArea>
     <br />
-    @if (string.IsNullOrEmpty(descriptionError))
+    @if (!string.IsNullOrWhiteSpace(descriptionError))
     {
         <span class="errorMessage">@descriptionError</span>
         <br />
     }
-    
-    <label>Club Tags</label>
     <br />
+
+    <label style="font-size: 25px">Club Tags</label>
+    <br />
+    @if (!string.IsNullOrWhiteSpace(clubTagsError))
+    {
+        <span class="errorMessage">@clubTagsError</span>
+        <br />
+    }
     @foreach (var tag in Enum.GetValues<Tags>())
     {
         <label>
@@ -45,12 +51,10 @@
                    checked="@NewClub.ClubTags.Contains(tag)"
                    @onchange="e => ToggleTag(tag, (bool)e.Value!)" />
             @tag
-        </label>  
+        </label>
         <br />
     }
-
-
-  
+    <br />
 
     <input type="submit" value="Create Club" />
 </EditForm>
@@ -91,12 +95,16 @@
 
     public async Task ValidateClub()
     {
-        bool validName = !string.IsNullOrEmpty(NewClub.Name);
+
+        bool validName = !string.IsNullOrWhiteSpace(NewClub!.Name);
         bool nameIsFree = await ClubService.GetByName(NewClub.Name) == null;
-        bool validDescription = !string.IsNullOrEmpty(NewClub.Description);
+        bool validDescription = !string.IsNullOrWhiteSpace(NewClub.Description);
         bool validTags = NewClub.ClubTags.Count > 0;
 
         Console.WriteLine(NewClub.Description);
+        Console.WriteLine(NewClub.Name);
+        Console.WriteLine(NewClub.ClubTags.Count);
+        
 
         if (validName && validDescription && nameIsFree && validTags)
             await CreateClub();

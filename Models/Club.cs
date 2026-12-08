@@ -13,9 +13,7 @@ namespace Clubies.Models
     {
         [BsonId]
         public ObjectId Id { get; set; } 
-        [Required]
         public string Name { get; set; } = "";
-        [Required]
         public string Description { get; set; } = "";
         public ObjectId Owner { get; set; }
         public List<ObjectId> ClubEvents { get; set; } = [];
@@ -24,7 +22,6 @@ namespace Clubies.Models
         public List<ObjectId> Members { get; set; } = [];
         [NotMapped]
         public string? ClubPhoto { get; set; } = "Images/defaultclubimage.jpg";
-        [Required]
         public List<Tags> ClubTags { get; set; } = [];
     }
 }

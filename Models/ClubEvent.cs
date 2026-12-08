@@ -9,7 +9,7 @@ namespace Clubies.Models
         [BsonId]
         public ObjectId Id { get; set; }
         public ObjectId PostedBy { get; set; }
-        public string Description { get; set; } = "Event Information.";
+        public string Description { get; set; } = "";
         public DateTime TimeOfPost { get; set; }
         public DateTime DayOfEvent { get; set; } = DateTime.Now;
 

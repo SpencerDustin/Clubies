@@ -10,7 +10,7 @@
 @inject NavigationManager Navigation
 
 
-<h3>AddEvent</h3>
+<h3>Add Event</h3>
 
 <EditForm Model="NewClubEvent" FormName="AddClubEventForm" OnValidSubmit="() => AddClubEvent(NewClubEvent)">
     <DataAnnotationsValidator/>
@@ -21,7 +21,7 @@
     <br />
 
     <label for="description" class="form-label">Description:</label>
-    <InputText id="description" @bind-Value="NewClubEvent.Description" class="form-control" />
+    <InputText id="description" @bind-Value="NewClubEvent.Description" class="form-control" placeholder="Event Information"/>
     <ValidationMessage For="() => NewClubEvent.Description" class="text-danger" />
 
     <input type="submit" value="Create Event" class="btn btn-primary" />

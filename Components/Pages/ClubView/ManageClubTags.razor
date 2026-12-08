@@ -1,0 +1,66 @@
+﻿@page "/club/member/manage-club-tags/{ClubName}"
+
+@using Clubies.Models
+@using Clubies.Models.Enums
+@using Microsoft.AspNetCore.Components.Authorization
+
+@rendermode InteractiveServer
+
+@inject IClubService ClubService
+@inject IUserService UserService
+@inject IClubEventService ClubEventService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager Navigation
+
+<h3>Club Tags</h3>
+
+<EditForm Model="club" FormName="EditClubTags" OnSubmit="UpdateTags">
+    <h2>Club Tags</h2>
+    <br />
+    @foreach (var tag in Enum.GetValues<Tags>())
+    {
+        <label>
+            <input type="checkbox"
+                   class=""
+                   checked="@club.ClubTags.Contains(tag)"
+                   @onchange="e => ToggleTag(tag, (bool)e.Value!)" />
+            @tag
+        </label>
+        <br />
+    }
+    <br />
+
+    <input type="submit" value="Update Tags" />
+
+</EditForm>
+
+@code {
+    [Parameter]
+    public string ClubName { get; set; }
+    private Club? club;
+
+    User currUser = new User();
+    string? username;
+
+    protected override async Task OnInitializedAsync()
+    {
+        club = await ClubService.GetByClubName(ClubName);
+        if (club is null) Navigation.NavigateTo("");
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        username = user.Identity?.Name;
+    }
+
+    private async Task UpdateTags()
+    {
+        await ClubService.UpdateClub(club);
+        Navigation.NavigateTo($"/club/member/{ClubName}");
+    }
+
+    private void ToggleTag(Tags tag, bool isChecked)
+    {
+        if (isChecked && !club.ClubTags.Contains(tag)) club.ClubTags.Add(tag);
+        else if (!isChecked) club.ClubTags.Remove(tag);
+    }
+
+}

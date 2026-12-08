@@ -28,6 +28,7 @@
 		var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
 		var user = authState.User;
 
+
 		username = user.Identity?.Name;
 	}
 
@@ -48,13 +49,13 @@
 
 	public async Task Logout()
 	{
-		// HttpContext.SignOutAsync();
-		Navigation.NavigateTo("/login");
+		Navigation.NavigateTo("/logout", forceLoad: true);
 	}
 
 	public async Task DeleteAccount()
 	{
-		await UserService.DeleteUser(currUser);
-		Navigation.NavigateTo("/login");
+		User userToDelete = await UserService.GetByUsername(username);
+		await UserService.DeleteUser(userToDelete);
+		Navigation.NavigateTo("/logout", forceLoad: true);
 	}
 }

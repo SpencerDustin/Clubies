@@ -1,0 +1,114 @@
+﻿@page "/club/member/add-event/{ClubName}"
+@using Clubies.Models
+@using MongoDB.Bson
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Components.Authorization
+@inject IClubService ClubService
+@inject IUserService UserService
+@inject IClubEventService ClubEventService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager Navigation
+
+
+<h3>AddEvent</h3>
+
+<EditForm Model="NewClubEvent" FormName="AddClubEventForm" OnValidSubmit="() => AddClubEvent(NewClubEvent)">
+    <DataAnnotationsValidator/>
+
+    <label>Event Date and Time: </label>
+    <InputDate @bind-value="NewClubEvent.DayOfEvent" Type="InputDateType.DateTimeLocal" />
+    <ValidationMessage For="() => NewClubEvent.DayOfEvent" class="text-danger" />
+    <br />
+
+    <label for="description" class="form-label">Description:</label>
+    <InputText id="description" @bind-Value="NewClubEvent.Description" class="form-control" />
+    <ValidationMessage For="() => NewClubEvent.Description" class="text-danger" />
+
+    <input type="submit" value="Create Event" class="btn btn-primary" />
+</EditForm>
+
+
+@code {
+    private string? username;
+    private User? userObj;
+    private Club? club;
+    private List<string> memberUsernames = [];
+    public ClubEvent NewClubEvent { get; set; } = new ClubEvent
+    {
+        DayOfEvent = DateTime.Now
+    };
+    [Parameter]
+    public string ClubName { get; set; }
+
+    private bool isOwner = false;
+    private bool isManager = false;
+    private bool joinedClub = true;
+
+    private async Task<ObjectId> GetUniqueEventId()
+    {
+        while (true)
+        {
+            ObjectId id = ObjectId.GenerateNewId();
+            ClubEvent? clubEvent = await ClubEventService.GetByClubEventId(id);
+            if (clubEvent == null) return id;
+        }
+    }
+
+    private async Task AddClubEventToClub(ObjectId id)
+    {
+        club.ClubEvents.Add(id);
+        await ClubService.UpdateClub(club);
+    }
+
+    private async Task AddClubEvent(ClubEvent clubEvent)
+    {
+        // Finish creating the club event.
+        clubEvent.Id = await GetUniqueEventId();
+        clubEvent.PostedBy = userObj!.Id;
+        clubEvent.TimeOfPost = DateTime.Now;
+
+        // Save Club Event to database.
+        await ClubEventService.CreateClubEvent(clubEvent);
+        await AddClubEventToClub(clubEvent.Id);
+       
+        NavigateBack();
+    }
+
+    private void NavigateBack()
+    {
+        Navigation.NavigateTo($"/club/member/{ClubName}");
+    }
+
+    private async Task<Boolean> IsManager()
+    {
+        return club!.Managers.Any(c => c == userObj!.Id);
+    }
+
+    protected async override Task OnInitializedAsync()
+    {
+        club = await ClubService.GetByClubName(ClubName);
+        if (club is null) Navigation.NavigateTo("");
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        username = user.Identity?.Name;
+
+        if (club == null)
+        {
+            Navigation.NavigateTo("/club");
+            return;
+        }
+        // If user is not logged in redirect to login and halt OnInitializedAsync()
+        if (username == null)
+        {
+            Navigation.NavigateTo("/login");
+            return;
+        }
+        userObj = await UserService.GetByUsername(username);
+
+        if (!(await IsManager()) && !(club.Owner == userObj!.Id))
+        {
+            Navigation.NavigateTo("/login");
+            return;
+        }
+    }
+}

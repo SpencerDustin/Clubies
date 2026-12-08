@@ -2,9 +2,11 @@
 @using Clubies.Models
 @using MongoDB.Bson
 @rendermode InteractiveServer
-@using Clubies.Services.Interfaces
-
+@using Microsoft.AspNetCore.Components.Authorization
 @inject IClubService ClubService
+@inject IUserService UserService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager Navigation
 
 <PageTitle>Club Details</PageTitle>
 
@@ -162,7 +164,12 @@ else
 
     protected override async Task OnParametersSetAsync()
     {
-        Club = await ClubService.GetByClubName(ClubName);
+        Club = new Club
+            {
+                Id = ObjectId.GenerateNewId(),
+                Name = "Evil Club",
+                Owner = ObjectId.GenerateNewId(),
+            };
     }
 
     private void AddEvent()

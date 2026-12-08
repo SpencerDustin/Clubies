@@ -67,3 +67,7 @@
     font-size: 26px;
     color: blue;
 }
+
+#club-view-button {
+    background-color: darkgray;
+}

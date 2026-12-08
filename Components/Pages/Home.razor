@@ -1,6 +1,8 @@
 ﻿@page "/"
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject NavigationManager Navigation
+@inject IUserService UserService
+
 @layout HomeLayout
 @using Clubies.Models
 @using Microsoft.AspNetCore.Components.Authorization
@@ -11,27 +13,6 @@
 
 <p>Welcome to Clubyiees!</p>
 
-<div class="nav-wrapper"> 
-    <NavLink class="spacing btn btn-secondary" href="calendar">
-        Calendar
-    </NavLink>
-</div>
-<br/>
-
-<div>
-    <NavLink class="btn btn-secondary" href="search">
-        Clubs To Join
-    </NavLink>
-</div> 
-<br/>
-
-<div>
-    <NavLink class="btn btn-secondary" href="club">
-        My Clubs
-    </NavLink>
-</div>
-<br/>
-
 @if (currUser == null)
 {
     <div>
@@ -39,11 +20,32 @@
             Login/Create Account
         </NavLink>
     </div>
-    <br/>
+    <br />
+}
+else
+{
+    <div class="nav-wrapper">
+        <NavLink class="spacing btn btn-secondary" href="calendar">
+            Calendar
+        </NavLink>
+    </div>
+
+    <div>
+        <NavLink class="spacing btn btn-secondary" href="search">
+            Clubs To Join
+        </NavLink>
+    </div>
+
+    <div>
+        <NavLink class="spacing btn btn-secondary" href="club">
+            My Clubs
+        </NavLink>
+    </div>
+
 }
 
 @*This is a button that only shows up for people who can create clubs*@
-@if (currUser!.PhoneNumber != null) @*Only shows up if User has verified Phone Number*@
+@if (!string.IsNullOrEmpty(currUser!.PhoneNumber)) @*Only shows up if User has verified Phone Number*@
 { 
     <div>
         <NavLink class="btn btn-secondary" href="create-club">
@@ -68,5 +70,10 @@
         var user = authState.User;
 
         username = user.Identity?.Name;
+
+        if (username != null)
+        {
+            currUser = await UserService.GetByUsername(username);
+        }
     }
 }

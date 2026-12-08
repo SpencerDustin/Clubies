@@ -2,16 +2,17 @@
 @using Clubies.Models
 @using MongoDB.Bson
 @rendermode InteractiveServer
-@using Clubies.Services.Interfaces
-@inject IClubService ClubService
 @using Microsoft.AspNetCore.Components.Authorization
 @inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager Navigation
+@inject IUserService UserService
+@inject IClubService ClubService
 
 <PageTitle>Club Details</PageTitle>
 
 <h3>General Club View</h3>
 
-@if (Club == null)
+@if (club == null)
 {
     <h3>Club does not exist...</h3>
 }
@@ -23,26 +24,36 @@ else
 
             <img src="/Images/defaultbanner.jpg"
                  class="club-banner"
-                 alt="@Club.Name Banner Art" />
+                 alt="@club.Name Banner Art" />
 
         
             <img src="/Images/defaultclubimage.jpg"
                  class="club-image"
-                 alt="@Club.Name Image Art" />
+                 alt="@club.Name Image Art" />
 
         </div>
 
         <div class="club-info">
 
-            <h2>@Club.Name</h2>
-            <p><b>Description: </b>@Club.Description</p>
+            <h2>@club.Name</h2>
+            <p><b>Description: </b>@club.Description</p>
 
             @if (NotSighnedIn)
             {
                 <p class="signin-message">Login in to join this club</p>
-            } else
+            } 
+            else
             {
-                <button type="button" class="club-join-button">Join</button> 
+                // Disable button and redirect on click
+                if (!joinedClub)
+                {
+                    <button type="button" class="club-join-button" @onclick="JoinClub">Join</button>
+                }
+                else
+                {
+                    <button type="button" class="club-join-button" id="club-view-button" @onclick="ViewClub">View</button>
+                }
+
             }
 
         </div>
@@ -51,19 +62,50 @@ else
 }
 
 @code {
+    private Club? club;
+    private bool NotSighnedIn { get; set; } = false;
+    private string? username;
+    private User? userObj;
+    private bool joinedClub = true;
     [Parameter]
-    public string ClubName { get; set; } = "";
+    public string ClubName { get; set; }
 
-    public Club? Club { get; set; }
-
-    private bool NotSighnedIn { get; set; }
-
-    protected override async Task OnParametersSetAsync()
+    private async Task<bool> IsAlreadyMember()
     {
-        Club = await ClubService.GetByClubName(ClubName);
+        if (userObj.Clubs is null) return false;
+        if (userObj is null) return false;
+        if (club is null) return false;
+        return userObj.Clubs.Any(c => c == club.Id);
+    }
+
+    private async Task JoinClub()
+    {
+        if (club is null) return;
+        if (userObj.Clubs.Any(c => c == club.Id)) return;
+        userObj.Clubs.Add(club.Id);
+        club.Members.Add(userObj.Id);
+
+        await ClubService.UpdateClub(club);
+        await UserService.UpdateUser(userObj);
+        Navigation.NavigateTo($"/club/member/{ClubName}");
+    }
+
+    private void ViewClub()
+    {
+        Navigation.NavigateTo($"/club/member/{ClubName}");
+    }
+
+    protected async override Task OnInitializedAsync()
+    {
+        club = await ClubService.GetByClubName(ClubName);
+        // if (club is null) Navigation.NavigateTo("");
 
         var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        username = user.Identity?.Name;
 
-        NotSighnedIn = authState.User.Identity?.IsAuthenticated != true;
+        userObj = await UserService.GetByUsername(username);
+        if (user is null) NotSighnedIn = true;
+        joinedClub = await IsAlreadyMember();
     }
 }

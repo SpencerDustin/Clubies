@@ -68,7 +68,19 @@
     font-weight: bold;
 }
 
-    .club-buttons-indivdual:hover {
-        background-color: #084d91;
-    }
+.club-buttons-indivdual:hover {
+    background-color: #084d91;
+}
+
+#red-danger {
+    background-color: red;
+}
+
+#owner-button {
+    background-color: blue;
+}
+
+#manage-button {
+    background-color: green;
+}
 

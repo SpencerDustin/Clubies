@@ -2,14 +2,22 @@
 @using Clubies.Models
 @using MongoDB.Bson
 @rendermode InteractiveServer
-@using Clubies.Services.Interfaces
+@using Microsoft.AspNetCore.Components.Authorization
 @inject IClubService ClubService
+@inject IUserService UserService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager Navigation
+
 
 <PageTitle>Club Details</PageTitle>
 
 <h3>Member Club View</h3>
 
-@if (Club == null)
+
+
+
+
+@if (club == null)
 {
     <h3>Club does not exist...</h3>
 }
@@ -21,24 +29,40 @@ else
 
             <img src="/Images/defaultbanner.jpg"
                  class="club-banner"
-                 alt="@Club.Name Banner Art" />
+                 alt="@club.Name Banner Art" />
 
         
             <img src="/Images/defaultclubimage.jpg"
                  class="club-image"
-                 alt="@Club.Name Image Art" />
+                 alt="@club.Name Image Art" />
 
         </div>
 
         <div class="club-info">
 
-            <h2>@Club.Name</h2>
-            <p><b>Description: </b>@Club.Description</p>
+            <h2>@club.Name</h2>
+            <p><b>Description: </b>@club.Description</p>
         </div>
 
     </div>
 
     <div class="club-buttons">
+
+        @if (club != null && isOwner)
+        {
+
+            <button class="club-buttons-indivdual" id="owner-button" @onclick='() => Navigation.NavigateTo($"/club/member/manage-members/{ClubName}")'>Manage Roles</button>
+
+        }
+
+        @if (club != null && (isManager || isOwner))
+        {
+
+            <button class="club-buttons-indivdual" id="manage-button" @onclick='() => Navigation.NavigateTo($"/club/member/add-event/{ClubName}")'>Add Event</button>
+        
+            <button class="club-buttons-indivdual" id="manage-button" @onclick="ViewManagers">Add Announcement</button>
+
+        }
 
         <button class="club-buttons-indivdual" @onclick="ViewMembers">View Members</button>
         
@@ -48,17 +72,22 @@ else
 
         <button class="club-buttons-indivdual" @onclick="ViewAnnouncements">View Announcements</button>
 
+        @if (!(club.Owner == userObj.Id))
+        {
+            <button class="club-buttons-indivdual" id="red-danger" @onclick="LeaveClub">Leave Club</button>                
+        }
+
     </div>
 
     @if (ShowMembers)
     {
         <h3>Club Members</h3>
 
-        @if (Club.Members != null && Club.Members.Count > 0)
+        @if (club.Members != null && club.Members.Count > 0)
         {
-            @foreach (ObjectId member in Club.Members)
+            @foreach (string memberUsername in memberUsernames)
             {
-                <p>@member</p>
+                <p>@memberUsername</p>
             }
         }
         else
@@ -71,9 +100,9 @@ else
     {
         <h3>Club Managers</h3>
 
-        @if (Club.Managers != null && Club.Managers.Count > 0)
+        @if (club.Managers != null && club.Managers.Count > 0)
         {
-            @foreach (ObjectId manager in Club.Managers)
+            @foreach (ObjectId manager in club.Managers)
             {
                 <p>@manager</p>
             }
@@ -88,9 +117,9 @@ else
     {
         <h3>Club Events</h3>
 
-        @if (Club.ClubEvents != null && Club.ClubEvents.Count > 0)
+        @if (club.ClubEvents != null && club.ClubEvents.Count > 0)
         {
-            @foreach (ObjectId events in Club.ClubEvents)
+            @foreach (ObjectId events in club.ClubEvents)
             {
                 <p>@events</p>
             }
@@ -105,9 +134,9 @@ else
     {
         <h3>Club Announcements</h3>
 
-        @if (Club.Channels != null && Club.Channels.Count > 0)
+        @if (club.Channels != null && club.Channels.Count > 0)
         {
-            @foreach (ObjectId announcements in Club.Channels)
+            @foreach (ObjectId announcements in club.Channels)
             {
                 <p>@announcements</p>
             }
@@ -119,11 +148,20 @@ else
     }
 }
 
-@code {
-    [Parameter]
-    public string ClubName { get; set; } = "";
 
-    public Club? Club { get; set; }
+
+
+@code {
+    private string? username;
+    private User? userObj;
+    private Club? club;
+    private List<string> memberUsernames = [];
+    [Parameter]
+    public string ClubName { get; set; }
+
+    private bool isOwner = false;
+    private bool isManager = false;
+    private bool joinedClub = true;
 
     private bool ShowMembers { get; set; } = false;
 
@@ -133,13 +171,89 @@ else
 
     private bool ShowAnnouncements { get; set; } = false;
 
-    protected override async Task OnParametersSetAsync()
+    protected async override Task OnInitializedAsync()
     {
-        Club = await ClubService.GetByClubName(ClubName);
+        club = await ClubService.GetByClubName(ClubName);
+        if (club is null) Navigation.NavigateTo("");
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        username = user.Identity?.Name;
+
+
+        if (club == null)
+        {
+            Navigation.NavigateTo("/club");
+            return;
+        }
+        // If user is not logged in redirect to login and halt OnInitializedAsync()
+        if (username == null)
+        {
+            Navigation.NavigateTo("/login");
+            return;
+        }
+        userObj = await UserService.GetByUsername(username);
+
+        if (!(await IsMember()))
+        {
+            Navigation.NavigateTo("/login");
+            return;
+        }
+
+        isManager = await IsManager();
+        isOwner = await IsOwner();
     }
 
-    private void ViewMembers()
+    private async Task<Boolean> IsMember()
     {
+        return userObj!.Clubs.Any(c => c == club!.Id);
+    }
+
+    private async Task<Boolean> IsOwner()
+    {
+        return club!.Owner == userObj!.Id;
+    }
+
+    private async Task<Boolean> IsManager()
+    {
+        return club!.Managers.Any(c => c == userObj!.Id);
+    }
+
+    private async Task LeaveClub()
+    {
+        // Remove connecting ids from objects
+        club!.Members.Remove(userObj!.Id);
+        if (await IsManager()) club.Managers.Remove(userObj.Id);
+        userObj.Clubs.Remove(club.Id);
+
+        // Update database
+        await ClubService.UpdateClub(club);
+        await UserService.UpdateUser(userObj);
+
+        // Navigate the user away from the club page.
+        Navigation.NavigateTo("/search");
+    }
+
+    private async Task PopulateMemberUsernames()
+    {
+        // If memberUsernames have already been populated, don't run.
+        if (memberUsernames.Count() > 0) return;
+
+        foreach (ObjectId member in club!.Members) 
+        {
+            User? user = await UserService.GetByUserId(member);
+
+            if (user == null) throw new ArgumentNullException("User does not exist");
+
+            string username = user.Username;
+
+            memberUsernames.Add(username);
+        }
+    }
+
+    private async Task ViewMembers()
+    {
+        await PopulateMemberUsernames();
+
         ShowMembers = true;
         ShowManagers = false;
         ShowEvents = false;
@@ -170,5 +284,9 @@ else
         ShowAnnouncements = true;
     }
 
+
+    // Add Event - New page form MANGER AND UP
+    // Add Announcement - New page form MANGER AND UP
+    // Manage - New page form MANGER AND UP      chooses what role each member/manager has, hopefully not too bad? it's just a simple update form
 
 }

@@ -7,9 +7,36 @@
     padding-right: 10px;
 }
 
+.custom-input {
+    border: 2px solid #0078d4;
+    border-radius: 4px;
+    height: 125px;
+    width: 300px;
+    margin-top: 10px;
+    resize: none;
+}
+
+.spacing {
+    margin-bottom: 15px;
+}
+
+.errorMessage {
+    color: red;
+    font-size: 20px;
+}
+
+.validation-message {
+    display: none;
+}
+
+.registration-form {
+    display: block;
+}
+
 /*Default*/
 html, body {
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background-color: lightsteelblue;
 }
 
 a, .btn-link {

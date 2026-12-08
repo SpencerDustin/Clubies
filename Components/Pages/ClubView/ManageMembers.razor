@@ -10,30 +10,38 @@
 
 <h3>Manage Members</h3>
 
-<EditForm EditContext="clubEditContext" OnSubmit="SaveRoles">
-<ValidationSummary/>
-
-@foreach (ClubMemberAssignment member in clubMembers)
+@if (clubMembers.Count >= 1)
 {
-    @member.User.Username
+    <EditForm EditContext="clubEditContext" OnSubmit="SaveRoles">
+        <ValidationSummary />
 
-    <InputSelect @bind-Value="member.Role" class="form-select w-25">
-        <option value="Member">Member</option>
-        <option value="Manager">Manager</option>
-        <option value="Owner">Owner</option>
-    </InputSelect>
+        @foreach (ClubMemberAssignment member in clubMembers)
+        {
+            @member.User.Username
+
+            <InputSelect @bind-Value="member.Role" class="form-select w-25">
+                <option value="Member">Member</option>
+                <option value="Manager">Manager</option>
+                <option value="Owner">Owner</option>
+            </InputSelect>
+            <br />
+
+            <label>Remove Member?</label>
+            <InputCheckbox @bind-Value="member.Remove"></InputCheckbox>
+            <br />
+            <br />
+        }
+    
+        <button class="btn btn-dark" type="submit">Save Roles</button>
+    
+    </EditForm>
     <br />
-
-    <label>Remove Member?</label>
-    <InputCheckbox @bind-Value="member.Remove"></InputCheckbox>
-    <br/>
-    <br/>
 }
-    
-    <button class="btn btn-primary" type="submit">Save Roles</button>
-    
-</EditForm>
-
+else
+{
+    <p>There are no members to manage!</p>
+}
+<button class="btn btn-dark" @onclick="NavigateBack">Back</button>
 
 
 @code {

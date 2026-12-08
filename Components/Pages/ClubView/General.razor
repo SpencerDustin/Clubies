@@ -1,6 +1,6 @@
 ﻿@page "/club/{ClubName}"
 @using Clubies.Models
-@using MongoDB.Bson
+@using Clubies.Models.Enums
 @rendermode InteractiveServer
 @using Microsoft.AspNetCore.Components.Authorization
 @inject AuthenticationStateProvider AuthenticationStateProvider
@@ -37,6 +37,17 @@ else
 
             <h2>@club.Name</h2>
             <p><b>Description: </b>@club.Description</p>
+
+            @if (club.ClubTags.Count != 0)
+            {
+                <p>
+                    <b>Club Tags: </b>
+                    @foreach (Tags tag in club.ClubTags)
+                    {
+                        <span>@tag, </span>
+                    }
+                </p>
+            }
 
             @if (NotSighnedIn)
             {

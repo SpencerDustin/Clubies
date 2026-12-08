@@ -1,5 +1,6 @@
 ﻿@page "/club/member/{ClubName}"
 @using Clubies.Models
+@using Clubies.Models.Enums
 @using MongoDB.Bson
 @rendermode InteractiveServer
 @using Microsoft.AspNetCore.Components.Authorization
@@ -14,11 +15,7 @@
 
 <PageTitle>Club Details</PageTitle>
 
-<h3>Member Club View</h3>
-
-
-
-
+<h3>Club Details</h3>
 
 @if (club == null)
 {
@@ -45,6 +42,17 @@ else
 
             <h2>@club.Name</h2>
             <p><b>Description: </b>@club.Description</p>
+
+            @if (club.ClubTags.Count != 0)
+            {
+                <p>
+                    <b>Club Tags: </b>
+                    @foreach (Tags tag in club.ClubTags)
+                    {
+                        <span>@tag, </span>
+                    }
+                </p>
+            }
         </div>
 
     </div>
@@ -53,16 +61,17 @@ else
 
         @if (club != null && isOwner)
         {
+            
+            <button class="club-buttons-indivdual" @onclick='() => Navigation.NavigateTo($"/club/member/manage-members/{ClubName}")'>Manage Roles</button>
 
-            <button class="club-buttons-indivdual" id="owner-button" @onclick='() => Navigation.NavigateTo($"/club/member/manage-members/{ClubName}")'>Manage Roles</button>
+            <button class="club-buttons-indivdual" @onclick='() => Navigation.NavigateTo($"/club/member/manage-club-tags/{ClubName}")'>Manage Club Tags</button>
 
         }
 
         @if (club != null && (isManager || isOwner))
         {
 
-            <button class="club-buttons-indivdual" id="manage-button" @onclick='() => Navigation.NavigateTo($"/club/member/add-event/{ClubName}")'>Add Event</button>
-        
+            <button class="club-buttons-indivdual" @onclick='() => Navigation.NavigateTo($"/club/member/add-event/{ClubName}")'>Add Event</button>
 
         }
 
@@ -480,6 +489,7 @@ else
         ShowManagers = false;
         ShowEvents = false;
         ShowAnnouncements = false;
+        ShowChatRoom = false;
     }
 
     private async Task ViewManagers()
@@ -490,6 +500,7 @@ else
         ShowManagers = true;
         ShowEvents = false;
         ShowAnnouncements = false;
+        ShowChatRoom = false;
     }
 
     private async Task ViewEvents()

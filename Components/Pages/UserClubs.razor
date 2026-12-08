@@ -1,0 +1,67 @@
+﻿@page "/clubs-joined"
+
+@using Microsoft.AspNetCore.Components.Authorization
+@using MongoDB.Bson
+@using Clubies.Models
+
+@rendermode InteractiveServer
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager Navigation
+@inject IClubService ClubService
+@inject IUserService UserService
+
+<h3>Your Clubs</h3>
+<PageTitle>Clubs Joined</PageTitle>
+
+    @if (Clubs == null)
+{
+    <p>Loading clubs....</p>
+}
+else if (Clubs.Count == 0)
+{
+    <p>You have yet to join a club. Head over to <a href="search" target="_blank">All Clubs</a> to find some to join!</p>
+}
+else
+{
+    <p>
+        Total Clubs: @Clubs.Count
+    </p>
+
+    <div class="club-layout">
+
+        @foreach (Club club in Clubs)
+        {
+            <div>
+
+                <ClubNavigation Club="club" />
+
+            </div>
+        }
+
+    </div>
+}
+
+
+
+
+@code {
+    User currUser = new User();
+    string? username;
+
+    private List<Club>? Clubs;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        username = user.Identity?.Name;
+        currUser = await UserService.GetByUsername(username);
+
+        @if (currUser != null)
+        {
+            Clubs = await ClubService.GetClubsForUserAsync(currUser.Id);
+        }
+
+    }
+}

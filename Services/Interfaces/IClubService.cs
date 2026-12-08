@@ -26,5 +26,8 @@ namespace Clubies.Services.Interfaces
 
         // READ BY NAME
         public Task<Club?> GetByClubName(string name);
+
+        public Task<List<Club>> GetClubsForUserAsync(ObjectId userId);
+
     }
 }

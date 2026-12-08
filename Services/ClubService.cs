@@ -65,6 +65,19 @@ namespace Clubies.Services
             await context.SaveChangesAsync();
         }
 
+        // RETURN USER CLUBS
+        public async Task<List<Club>> GetClubsForUserAsync(ObjectId userId)
+        {
+            using var context = contextFactory.CreateDbContext();
+
+            var clubIds = await context.Users.Where(u => u.Id == userId).Select(u => u.Clubs).FirstOrDefaultAsync();
+            if (clubIds is null || clubIds.Count == 0)
+                return [];
+
+            return await context.Clubs.Where(c => clubIds.Contains(c.Id)).ToListAsync();
+        }
+
+
         public async Task<Club?> GetByClubName(string name)
         {
             using var context = contextFactory.CreateDbContext();

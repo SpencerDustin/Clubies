@@ -80,6 +80,7 @@ else
 
         foreach (ClubMemberAssignment removeMember in removeableClubMembers)
         {
+            if (removeMember.User.Id == club!.Owner) continue; // Owner IS NOT in club members is the issue
             removeMember.User.Clubs.Remove(club!.Id);
             await UserService.UpdateUser(removeMember.User);
 
@@ -107,15 +108,15 @@ else
         club!.Managers = clubMembers.Where(m => m.Role == "Manager" || m.Role == "Owner")
             .Select(m => m.User.Id).Distinct().ToList();
 
+        // Making sure the current owner is still a manager/member
+        if (!(club.Members.Contains(userObj.Id))) club!.Members.Add(userObj.Id);
+        if (!(club.Managers.Contains(userObj.Id))) club!.Managers.Add(userObj.Id);
+
         if (owners.Count() == 1) {
             // If we're changing owners give them access to all roles.
             club!.Owner = owners[0].User.Id;
             if (!(club.Members.Contains(owners[0].User.Id))) club!.Members.Add(owners[0].User.Id);
             if (!(club.Managers.Contains(owners[0].User.Id))) club!.Managers.Add(owners[0].User.Id);
-
-            // Make sure the current owner is still a manger and owner.
-            if (!(club.Members.Contains(userObj.Id))) club!.Members.Add(userObj.Id);
-            if (!(club.Managers.Contains(userObj.Id))) club!.Managers.Add(userObj.Id);
         }
 
 

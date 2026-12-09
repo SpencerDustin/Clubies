@@ -9,6 +9,13 @@
     border-block-color: black
 }
 
+.chat-area {
+    max-height: 50px;
+}
+.chat-area {
+    max-height: 600px;
+}
+
 /* Banner image */
 .club-banner-container {
     position: relative;

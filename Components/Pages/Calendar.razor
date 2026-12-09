@@ -84,15 +84,17 @@ else
             @eventInformation.ClubName
             </p>
         } *@
+        <p>
         @foreach (string uniqueClubName in uniqueClubNames)
         {
+            <span class="club-legend-item">
             @if (IsUsernameUsed(uniqueClubName)) continue;
-            <p>
                 <span class="color-dot" style="--club-color: @eventInformations.First(e => e.ClubName == uniqueClubName).Color"></span>
                 @eventInformations.First(e => e.ClubName == uniqueClubName).ClubName
-
-            </p>
+            </span>
         }
+            &ensp;
+        </p>
     </div>
 
     <button class="mt-1 btn-primary btn-nav" @onclick="PrevMonth">Prev</button>

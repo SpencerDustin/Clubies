@@ -88,9 +88,11 @@ else if (ThingToChange == "password")
 
 	private bool ValidatePhoneNumber()
 	{
-
+		if (string.IsNullOrWhiteSpace(NewChange))
+			return false;
 		bool isValid = Regex.IsMatch(NewChange, @"^(?=(?:\D*\d){7,15}\D*$)\+?[\d\s().-]+$");
-		ErrorMessage = $"Phone number is not valid: {NewChange}";
+		if (!isValid)
+			ErrorMessage = $"Phone number is not valid: {NewChange}";
 		return isValid;
 	}
 

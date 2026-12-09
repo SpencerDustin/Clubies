@@ -23,12 +23,17 @@
 }
 
 .spacing {
-    margin-bottom: 15px;
+    margin-top: 15px;
 }
 
 .errorMessage {
     color: red;
     font-size: 20px;
+}
+
+.password-wrap {
+    white-space: pre-wrap;
+    tab-size: 4;
 }
 
 .validation-message {

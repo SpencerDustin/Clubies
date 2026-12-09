@@ -58,7 +58,7 @@
             @if (!string.IsNullOrWhiteSpace(passwordError))
             {
                 <br />
-                <span class="errorMessage">@passwordError</span>
+                <span class="errorMessage password-wrap">@passwordError</span>
             }
         </div>
         <div class="registration-field">
@@ -138,15 +138,15 @@
         if (!containsCapitalCharacter || !containsNumber || !containsSpecialCharacter || !passwordHasGoodRange)
             passwordError = "Password needs:";
         if (!containsCapitalCharacter)
-            passwordError += "\n\tAt least 1 capital";
+            passwordError += "\n\t• At least 1 capital";
         if (!containsNumber)
-            passwordError += "\n\tAt least 1 number";
+            passwordError += "\n\t• At least 1 number";
         if (!containsSpecialCharacter)
-            passwordError += "\n\tAt least 1 special character";
+            passwordError += "\n\t• At least 1 special character";
         if (!passwordHasGoodRange)
-            passwordError += "\n\tHas to contain between 8-100 characters";
+            passwordError += "\n\t• Has to contain between 8-100 characters";
         if (!passwordMathces)
-            confirmPasswordError = "Passwords do not match";
+            confirmPasswordError = "Passwords do not match.";
         return containsCapitalCharacter && containsNumber && containsSpecialCharacter && passwordHasGoodRange && passwordMathces;
     }
 

@@ -11,31 +11,34 @@
 <PageTitle>Change Info</PageTitle>
 
 <h3>ChangeInfo</h3>
-<InputText @bind-Value="NewChange" autocomplete="off" type="@(BoxInfo == "New Password" ? "password" : "text")">@BoxInfo</InputText>
+<InputText @bind-Value="NewChange" autocomplete="off" type="@(BoxInfo == "New Password" ? "password" : "text")"">@BoxInfo</InputText>
 @if (ThingToChange == "username")
 {
 	@(BoxInfo = "New Username")
 	<br />
-	<button @onclick="ChangeUsername">Change Username</button>
+	<button class="btn btn-dark spacing" @onclick="ChangeUsername">Change Username</button>
 }
 else if (ThingToChange == "phone-number")
 {
 	@(BoxInfo = "New Phone Number")
 	<br />
-	<button @onclick="ChangePhoneNumber">Change Phone Number</button>
+	<button class="btn btn-dark spacing" @onclick="ChangePhoneNumber">Change Phone Number</button>
 }
 else if (ThingToChange == "password")
 {
 	@(BoxInfo = "New Password")
 	<br />
-	<InputText @bind-Value="NewChange2" autocomplete="off" type="password">Confirm Password</InputText>
+	<InputText class="spacing" @bind-Value="NewChange2" autocomplete="off" type="password">Confirm Password</InputText>
+	<span>Confirm Password</span>
 	<br />
-	<button @onclick="ChangePassword">Change Password</button>
+	<button class="btn btn-dark spacing" @onclick="ChangePassword">Change Password</button>
 
 }
 <div>
 	@ErrorMessage
 </div>
+
+<button class="btn btn-dark spacing" @onclick="NavigateBack">Back</button>
 
 @code 
 {
@@ -65,7 +68,8 @@ else if (ThingToChange == "password")
 		{
 			currUser.Username = NewChange;
 			await UserService.UpdateUser(currUser);
-			PostUpdate();
+			NavigateBack();
+			await Logout();
 		}
 	}
 
@@ -82,7 +86,7 @@ else if (ThingToChange == "password")
 		{
 			currUser.PhoneNumber = NewChange;
 			await UserService.UpdateUser(currUser);
-			PostUpdate();
+			NavigateBack();
 		}
 	}
 
@@ -102,7 +106,8 @@ else if (ThingToChange == "password")
 		{
 			currUser.Password = Hashing.GetHashString(NewChange);
 			await UserService.UpdateUser(currUser);
-			PostUpdate();
+			NavigateBack();
+			await Logout();
 		}
 	}
 
@@ -130,7 +135,12 @@ else if (ThingToChange == "password")
 		return containsCapitalCharacter && containsNumber && containsSpecialCharacter && passwordHasGoodRange && passwordMathces;
 	}
 
-	private void PostUpdate()
+	public async Task Logout()
+	{
+		Navigation.NavigateTo("/logout", forceLoad: true);
+	}
+
+	private void NavigateBack()
 	{
 		Navigation.NavigateTo("/settings");
 	}

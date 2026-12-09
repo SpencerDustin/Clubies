@@ -41,7 +41,7 @@
             </div>
         }
 
-        @if (!string.IsNullOrEmpty(currUser!.PhoneNumber))
+        @if (!string.IsNullOrEmpty(currUser?.PhoneNumber))
         {
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="create-club">
@@ -53,7 +53,7 @@
 </div>
 
 @code {
-    User currUser = new User();
+    User? currUser = new User();
     private string currentUser;
     
     protected override async Task OnInitializedAsync()

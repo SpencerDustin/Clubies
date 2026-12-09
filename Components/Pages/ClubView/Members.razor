@@ -11,6 +11,7 @@
 @inject IMessageService MessageService
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject NavigationManager Navigation
+@inject IJSRuntime JS
 
 
 <PageTitle>Club Details</PageTitle>
@@ -132,13 +133,17 @@ else
 
         @if (club.ClubEvents != null && club.ClubEvents.Count > 0)
         {
+            <div id="chat-container" class="chat-area overflow-auto p-3 border rounded bg-light">
             @foreach (ClubEvent clubEvent in eventInformations)
             {
-                <p>@clubEvent.DayOfEvent.ToString("yyyy MMM hh:mm tt")</p>
-                <br />
-                <p>@clubEvent.Description</p>
-                <br />
+                <div class="message-area p-3 border rounded bg-light">
+                        <p>@clubEvent.DayOfEvent.ToLocalTime().ToString("yyyy MMM dd hh:mm tt")</p>
+                    <br />
+                    <p>@clubEvent.Description</p>
+                    <br />
+                </div>
             }
+            </div>
         }
         else
         {
@@ -155,13 +160,16 @@ else
         // Only thing needed is a body for the text and a submit button.
         // IF they go past the availabe text box give them another row.
 
-        
+        <div id="chat-container" class="chat-area overflow-auto p-3 border rounded bg-light">
         @foreach (Message announcementMessages in announcementMessages)
         {
             <p>@announcementMessages.SenderName</p>
-            <p>@announcementMessages.TimeStamp.ToString("hh:mm tt")</p>
+                <p>@announcementMessages.TimeStamp.ToLocalTime().ToString("hh:mm tt")</p>
+            <div class="message-area p-3 border rounded bg-light">
             <p>@announcementMessages.Content</p>
+            </div>
         }
+        </div>
         if (isManager)
         {
             <EditForm Model="@NewMessage" FormName="AddMessageForm" OnValidSubmit='() => AddMessage(NewMessage, "Announcement")'>
@@ -179,21 +187,25 @@ else
     @if (ShowChatRoom)
     {
 
-        
+        <div id="chat-container" class="chat-area overflow-auto p-3 border rounded bg-light">
         @foreach (Message genMessages in listOfGenMessages)
         {
-            <p>@genMessages.SenderName</p>
-            <p>@genMessages.TimeStamp.ToString("hh:mm tt")</p>
-            <p>@genMessages.Content</p>
+                <p>@genMessages.SenderName: @genMessages.TimeStamp.ToLocalTime().ToString("hh:mm tt")</p>
+                <div class="message-area p-3 border rounded bg-light">
+                @genMessages.Content
+                </div>
         }
+        </div>
         <EditForm Model="@NewMessage" FormName="AddMessageForm" OnValidSubmit='() => AddMessage(NewMessage)'>
             <DataAnnotationsValidator />
 
             <label for="text" class="form-label">Text:</label>
-            <InputText id="text" @bind-Value="NewMessage.Content" class="form-control" />
+            <div class="d-flex gap-2">
+            <InputText id="text" @bind-Value="NewMessage.Content" class="form-control w-50" />
+            <input type="submit" value="Submit" class="btn btn-primary" />
+            </div>
             <ValidationMessage For="() => NewMessage.Content" class="text-danger" />
 
-            <input type="submit" value="Submit" class="btn btn-primary" />
         </EditForm>
     }
 }
@@ -215,6 +227,7 @@ else
     public Message NewMessage { get; set; } = new();
     [Parameter]
     public string ClubName { get; set; }
+    private ElementReference chatContainer;
 
     private bool isOwner = false;
     private bool isManager = false;
@@ -338,6 +351,8 @@ else
             if (clubEvent == null) continue;
 
             eventInformations.Add(clubEvent);
+
+            eventInformations = eventInformations.OrderByDescending(l => l.DayOfEvent).ToList();
         }
     }
 
@@ -373,8 +388,9 @@ else
 
     private async Task AddMessage(Message newMessage, string channelName = "General")
     {
+        if (newMessage.Content.IsWhiteSpace()) return;
         newMessage.Id = await MessageService.GenerateNewId();
-        newMessage.SenderId = userObj.Id;
+        newMessage.SenderId = userObj!.Id;
         newMessage.TimeStamp = DateTime.Now;
         newMessage.SenderName = userObj.Username;
         if (channelName == "Announcement") 
@@ -383,7 +399,7 @@ else
             announcements.Messages.Add(newMessage.Id);
             await MessageService.CreateMessage(newMessage);
             await ChannelService.UpdateChannel(announcements);
-            announcementMessages = await GetAnnouncements();
+            announcementMessages = announcementMessages = announcementMessages.OrderByDescending(l => l.TimeStamp).ToList();
         }
         else if (channelName == "General")
         {
@@ -392,11 +408,13 @@ else
             await MessageService.CreateMessage(newMessage);
             await ChannelService.UpdateChannel(generalMessages);
             listOfGenMessages = await GetChatRoom();
+            listOfGenMessages = listOfGenMessages = listOfGenMessages.OrderByDescending(l => l.TimeStamp).ToList();
         }
         else
         {
             throw new ArgumentNullException("channelName does not exist.");
         }
+        newMessage.Content = string.Empty;
     }
 
     private async Task<List<Message>> GetAnnouncements()
@@ -448,6 +466,7 @@ else
                 {
                     announcementMessages = await GetAnnouncements();
                     // Existing messages were found exit the method.
+                    announcementMessages = announcementMessages.OrderByDescending(l => l.TimeStamp).ToList();
                     return;
                 }
             }
@@ -475,10 +494,12 @@ else
                 {
                     listOfGenMessages = await GetChatRoom();
                     // Existing messages were found exit the method.
+                    listOfGenMessages = listOfGenMessages.OrderByDescending(l => l.TimeStamp).ToList();
                     return;
                 }
             }
         }
+
     }
 
     private async Task ViewMembers()
@@ -527,6 +548,7 @@ else
     private async Task ViewChatRoom()
     {
         await PopulateGenericMessages();
+
 
         ShowMembers = false;
         ShowManagers = false;

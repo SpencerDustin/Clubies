@@ -24,6 +24,11 @@
     margin-left: 3%;
 }
 
+.club-legend-item {
+    display: inline-block;
+    margin-right: 15px;
+}
+
 .btn-nav {
     margin-left: 45%;
 }

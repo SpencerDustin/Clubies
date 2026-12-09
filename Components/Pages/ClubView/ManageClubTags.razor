@@ -12,11 +12,16 @@
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject NavigationManager Navigation
 
-<h3>Club Tags</h3>
+<PageTitle>Club Tags</PageTitle>
 
-<EditForm Model="club" FormName="EditClubTags" OnSubmit="UpdateTags">
+<EditForm Model="club" FormName="EditClubTags" OnSubmit="ValidateTags">
     <h2>Club Tags</h2>
-    <br />
+
+    @if (!string.IsNullOrWhiteSpace(clubTagsError))
+    {
+        <span class="errorMessage">@clubTagsError</span>
+        <br />
+    }
     @foreach (var tag in Enum.GetValues<Tags>())
     {
         <label>
@@ -30,9 +35,11 @@
     }
     <br />
 
-    <input type="submit" value="Update Tags" />
+    <input type="submit" class="btn btn-dark" value="Update Tags" />
 
 </EditForm>
+
+<button class="btn btn-dark spacing" @onclick="NavigateBack">Back</button>
 
 @code {
     [Parameter]
@@ -41,6 +48,8 @@
 
     User currUser = new User();
     string? username;
+
+    string clubTagsError = "";
 
     protected override async Task OnInitializedAsync()
     {
@@ -61,6 +70,27 @@
     {
         if (isChecked && !club.ClubTags.Contains(tag)) club.ClubTags.Add(tag);
         else if (!isChecked) club.ClubTags.Remove(tag);
+    }
+    
+    public async Task ValidateTags()
+    {
+        bool validTags = club.ClubTags.Count > 0;
+
+        if (validTags)
+            await UpdateTags();
+        else
+            ShowErrors(validTags);
+    }
+
+    private void ShowErrors(bool validTags)
+    {
+
+        clubTagsError = validTags ? "" : "You must select at least one tag for your club.";
+    }
+
+    private void NavigateBack()
+    {
+        Navigation.NavigateTo($"/club/member/{ClubName}");
     }
 
 }

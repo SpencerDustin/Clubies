@@ -9,14 +9,14 @@
 
 <PageTitle>Settings</PageTitle>
 
-<h3>Settings</h3>
 
+<h1 class="ahead">Settings</h1>
 <div class="settings-options">
-	<button class="settings-card" @onclick="ChangeUsername">Change Username</button>
-	<button class="settings-card" @onclick="ChangePhone">Add Or Change Phone Number</button>
-	<button class="settings-card" @onclick="ChangePassword">Change Password</button>
-	<button class="settings-card" @onclick="Logout">Logout</button>
-	<button class="settings-card" @onclick="DeleteAccount">Delete Account</button>
+	<button class="btn btn-dark settings-card" @onclick="ChangeUsername">Change Username</button>
+	<button class="btn btn-dark settings-card" @onclick="ChangePhone">Add Or Change Phone Number</button>
+	<button class="btn btn-dark settings-card" @onclick="ChangePassword">Change Password</button>
+	<button class="btn btn-dark settings-card" @onclick="Logout">Logout</button>
+	<button class="btn btn-danger settings-card " @onclick="DeleteAccount">Delete Account</button>
 </div>
 
 @code {
@@ -30,6 +30,9 @@
 
 
 		username = user.Identity?.Name;
+
+		if (username == null)
+			Navigation.NavigateTo("/login");
 	}
 
 	public async Task ChangeUsername()
